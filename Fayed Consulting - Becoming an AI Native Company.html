@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fayed Consulting | AI Briefing for Nader</title>
+  <style>
+    :root {
+      --navy: #0e1d44;
+      --navy-2: #13285d;
+      --blue: #2a63e8;
+      --blue-soft: #dbe7ff;
+      --template-blue: #1d3f9c;
+      --template-blue-dark: #1A2A52;
+      --template-blue-light: #7EB8E0;
+      --ink: #14213f;
+      --muted: #55637f;
+      --line: rgba(16, 38, 89, 0.12);
+      --panel: rgba(255, 255, 255, 0.82);
+      --panel-strong: #ffffff;
+      --shadow: 0 18px 40px rgba(12, 25, 61, 0.08);
+      --radius: 24px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Manrope', sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(42, 99, 232, 0.12), transparent 32%),
+        linear-gradient(180deg, #f7faff 0%, #edf3ff 100%);
+      color: var(--ink);
+      overflow: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .frame {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .top-bar {
+      height: 76px;
+      background: var(--template-blue);
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 24px;
+      height: 100%;
+    }
+
+    .brand-logo {
+      height: 34px;
+      width: auto;
+      object-fit: contain;
+      flex-shrink: 0;
+      filter: drop-shadow(0 6px 12px rgba(0,0,0,0.12));
+    }
+
+    .brand-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      color: white;
+    }
+
+    .brand-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px;
+      line-height: 1;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(126, 184, 224, 0.92);
+    }
+
+    .bottom-section {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .sidebar {
+      width: 268px;
+      min-width: 268px;
+      background: var(--template-blue);
+      color: white;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 28px 16px 20px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .sidebar::after {
+      display: none;
+    }
+
+    .nav-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 14px;
+      border-radius: 16px;
+      transition: 180ms ease;
+      color: rgba(255,255,255,0.92);
+      border: 1px solid transparent;
+      background: transparent;
+    }
+
+    .nav-item:hover,
+    .nav-item.active {
+      background: var(--template-blue-dark);
+      color: #ffffff;
+      transform: translateX(2px);
+      border-color: rgba(255,255,255,0.06);
+    }
+
+    .nav-icon {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      opacity: 0.98;
+    }
+
+    .nav-label {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .sidebar-note {
+      position: relative;
+      z-index: 2;
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.1);
+      backdrop-filter: blur(10px);
+    }
+
+    .sidebar-note-label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.62);
+      margin-bottom: 10px;
+    }
+
+    .sidebar-note p {
+      font-size: 14px;
+      line-height: 1.65;
+      color: rgba(255,255,255,0.9);
+    }
+
+    .waves {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      top: 42%;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,1) 25%, rgba(0,0,0,1) 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,1) 25%, rgba(0,0,0,1) 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .waves svg {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .content-area {
+      flex: 1;
+      min-width: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 34px 34px 44px;
+      background: linear-gradient(to top right, #dde8fb 0%, #f6f9ff 46%, #ffffff 100%);
+      scroll-padding-top: 24px;
+    }
+
+    .content-wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .section-card {
+      width: 100%;
+      background: transparent;
+      border: 0;
+      box-shadow: none;
+      border-radius: 0;
+      padding: 10px 0 0;
+      position: relative;
+      overflow: visible;
+    }
+
+    .section-card::before {
+      display: none;
+    }
+
+    .section-card + .section-card {
+      margin-top: 36px;
+      padding-top: 38px;
+      border-top: 1px solid rgba(16, 38, 89, 0.12);
+    }
+
+    .section-tag {
+      color: #5f76a1;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      color: #10224d;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(22px, 3.4vw, 50px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 0.98;
+      margin-bottom: 18px;
+      max-width: none;
+      width: 100%;
+    }
+
+    .lead {
+      color: #53627f;
+      font-size: 15px;
+      line-height: 1.88;
+      font-weight: 400;
+      max-width: none;
+      width: 100%;
+    }
+
+    .body {
+      display: grid;
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .body p {
+      color: #53627f;
+      font-size: 15px;
+      line-height: 1.88;
+      max-width: none;
+      width: 100%;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 22px;
+    }
+
+    .split.two {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .mini-card {
+      background: transparent;
+      border: 0;
+      border-top: 1px solid rgba(16, 38, 89, 0.12);
+      border-radius: 0;
+      padding: 18px 0 0;
+    }
+
+    .mini-label {
+      color: #5f76a1;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .mini-card h3 {
+      color: #10224d;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.08;
+      margin-bottom: 10px;
+      letter-spacing: -0.03em;
+    }
+
+    .mini-card p {
+      color: #53627f;
+      font-size: 15px;
+      line-height: 1.8;
+    }
+
+    .principles-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 22px;
+    }
+
+    .principle-card {
+      background: rgba(255, 255, 255, 0.92);
+      border-radius: 24px;
+      padding: 22px 20px 20px;
+      box-shadow: 0 16px 34px rgba(12, 25, 61, 0.06);
+      border: 1px solid rgba(16, 38, 89, 0.06);
+    }
+
+    .principle-label {
+      color: #5f76a1;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .principle-card h3 {
+      color: #10224d;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.08;
+      margin-bottom: 12px;
+      letter-spacing: -0.03em;
+    }
+
+    .principle-card p {
+      color: #53627f;
+      font-size: 15px;
+      line-height: 1.8;
+    }
+
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 22px;
+    }
+
+    .tool-card {
+      position: relative;
+      background: rgba(255, 255, 255, 0.94);
+      border-radius: 24px;
+      padding: 24px 22px 28px;
+      box-shadow: 0 16px 34px rgba(12, 25, 61, 0.08);
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .tool-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 16% 18%, rgba(255,255,255,0.99) 0%, rgba(255,255,255,0.97) 28%, rgba(255,255,255,0.88) 50%, rgba(255,255,255,0.24) 74%, rgba(255,255,255,0) 100%),
+        linear-gradient(180deg, rgba(255,255,255,0.96) 0%, rgba(255,255,255,0.9) 34%, rgba(255,255,255,0.68) 68%, rgba(255,255,255,0.28) 100%);
+      z-index: 2;
+    }
+
+    .tool-card > * {
+      position: relative;
+      z-index: 3;
+    }
+
+    .tool-card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+
+    .tool-card-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .tool-card-logo {
+      height: 24px;
+      width: auto;
+      display: block;
+      object-fit: contain;
+      flex-shrink: 0;
+      opacity: 0.94;
+      margin-top: 0;
+      align-self: flex-start;
+    }
+
+    .tool-card-logo.openai {
+      height: 48px;
+      margin-top: -6px;
+    }
+
+    .tool-card h3 {
+      color: #10224d;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1.02;
+      letter-spacing: -0.03em;
+      margin-bottom: 0;
+    }
+
+    .tool-card p {
+      color: #53627f;
+      font-size: 15px;
+      line-height: 1.82;
+    }
+
+    .tool-card-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #2450c7;
+      letter-spacing: 0.01em;
+      position: relative;
+      text-decoration: none;
+      transition: color 180ms ease, transform 180ms ease;
+    }
+
+    .tool-card-link:hover {
+      color: #183b98;
+      transform: translateX(1px);
+    }
+
+    .tool-card-link::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 20px;
+      bottom: -3px;
+      height: 2px;
+      background: currentColor;
+      opacity: 0.55;
+      transition: opacity 180ms ease, transform 180ms ease;
+      transform-origin: left center;
+    }
+
+    .tool-card-link::after {
+      content: "↗";
+      font-size: 12px;
+      line-height: 1;
+      animation: toolLinkPulse 2.2s ease-in-out infinite;
+    }
+
+    .tool-card-link:hover::before {
+      opacity: 0.95;
+      transform: scaleX(1.04);
+    }
+
+    @keyframes toolLinkPulse {
+      0%, 100% {
+        transform: translateX(0);
+      }
+      50% {
+        transform: translateX(3px);
+      }
+    }
+
+    .tool-waves {
+      position: absolute;
+      left: -14%;
+      right: -8%;
+      bottom: -8%;
+      top: 44%;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.14) 18%, rgba(0,0,0,0.46) 48%, rgba(0,0,0,0.82) 78%, rgba(0,0,0,1) 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.14) 18%, rgba(0,0,0,0.46) 48%, rgba(0,0,0,0.82) 78%, rgba(0,0,0,1) 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .tool-card.codex {
+      --wave-1: rgba(151, 134, 255, 0.06);
+      --wave-2: rgba(132, 126, 255, 0.09);
+      --wave-3: rgba(119, 134, 255, 0.13);
+      --wave-4: rgba(111, 139, 255, 0.17);
+      --wave-5: rgba(105, 127, 243, 0.22);
+      --wave-6: rgba(95, 116, 223, 0.28);
+    }
+
+    .tool-card.claude {
+      --wave-1: rgba(255, 202, 141, 0.06);
+      --wave-2: rgba(255, 183, 118, 0.09);
+      --wave-3: rgba(255, 166, 93, 0.13);
+      --wave-4: rgba(249, 149, 75, 0.17);
+      --wave-5: rgba(238, 135, 58, 0.22);
+      --wave-6: rgba(226, 121, 42, 0.28);
+    }
+
+    .tool-card.cursor {
+      --wave-1: rgba(33, 40, 53, 0.05);
+      --wave-2: rgba(28, 34, 46, 0.08);
+      --wave-3: rgba(24, 30, 40, 0.12);
+      --wave-4: rgba(18, 23, 31, 0.16);
+      --wave-5: rgba(14, 18, 25, 0.2);
+      --wave-6: rgba(9, 13, 19, 0.26);
+    }
+
+    .tool-waves svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.98;
+      filter: blur(2px);
+      transform: scale(1.08);
+      transform-origin: bottom right;
+    }
+
+    .tool-card .wave-1 {
+      fill: var(--wave-1);
+    }
+
+    .tool-card .wave-2 {
+      fill: var(--wave-2);
+    }
+
+    .tool-card .wave-3 {
+      fill: var(--wave-3);
+    }
+
+    .tool-card .wave-4 {
+      fill: var(--wave-4);
+    }
+
+    .tool-card .wave-5 {
+      fill: var(--wave-5);
+    }
+
+    .tool-card .wave-6 {
+      fill: var(--wave-6);
+    }
+
+    .note-box {
+      margin-top: 22px;
+      background: transparent;
+      color: #10224d;
+      border-radius: 0;
+      padding: 2px 0 2px 20px;
+      border: 0;
+      border-left: 0;
+      position: relative;
+      box-shadow: none;
+    }
+
+    .note-box::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 2px;
+      bottom: 2px;
+      width: 4px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #5a7dff 0%, #8a5cff 45%, #d65cff 72%, #ff7db8 100%);
+      box-shadow: 0 0 14px rgba(138, 92, 255, 0.22);
+    }
+
+    .note-label {
+      color: #5f76a1;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .note-box p {
+      color: #53627f;
+      font-size: 16px;
+      line-height: 1.84;
+      max-width: none;
+      width: 100%;
+    }
+
+    .pricing-table-wrap {
+      margin-top: 24px;
+      overflow-x: auto;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.88);
+      box-shadow: 0 16px 34px rgba(12, 25, 61, 0.06);
+      border: 1px solid rgba(16, 38, 89, 0.08);
+    }
+
+    .pricing-table {
+      width: 100%;
+      min-width: 880px;
+      border-collapse: collapse;
+    }
+
+    .pricing-table thead th {
+      text-align: left;
+      padding: 16px 18px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #5f76a1;
+      background: rgba(244, 247, 255, 0.82);
+      border-bottom: 1px solid rgba(16, 38, 89, 0.08);
+      white-space: nowrap;
+    }
+
+    .pricing-table tbody td {
+      padding: 16px 18px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #53627f;
+      border-bottom: 1px solid rgba(16, 38, 89, 0.08);
+      vertical-align: top;
+    }
+
+    .pricing-table tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .pricing-table tbody td:first-child,
+    .pricing-table tbody td:nth-child(2),
+    .pricing-table tbody td:nth-child(3) {
+      color: #10224d;
+    }
+
+    .pricing-table tbody td:nth-child(2) {
+      font-weight: 700;
+    }
+
+    .pricing-table tbody td:nth-child(4),
+    .pricing-table tbody td:nth-child(5) {
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media (max-width: 1100px) {
+      body {
+        overflow: auto;
+      }
+
+      .frame {
+        height: auto;
+        min-height: 100vh;
+      }
+
+      .bottom-section {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: 100%;
+        min-width: 0;
+        gap: 20px;
+      }
+
+      .content-area {
+        overflow: visible;
+        padding: 28px 20px 34px;
+      }
+
+      .split,
+      .split.two,
+      .tools-grid,
+      .principles-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <div class="top-bar">
+      <div class="brand">
+        <img class="brand-logo" src="data:image/png;base64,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" alt="Fayed Consulting Logo">
+        <div class="brand-copy">
+          <span class="brand-text">Fayed Consulting</span>
+          <span class="brand-sub">Becoming an AI-Native Company</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-section">
+      <aside class="sidebar">
+        <nav class="nav-section">
+          <a class="nav-item active" href="#overview">
+            <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"></rect><rect width="7" height="5" x="14" y="3" rx="1"></rect><rect width="7" height="9" x="14" y="12" rx="1"></rect><rect width="7" height="5" x="3" y="16" rx="1"></rect></svg>
+            <span class="nav-label">Overview</span>
+          </a>
+          <a class="nav-item" href="#philosophy">
+            <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M9 13a4.5 4.5 0 0 0 3-4"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M12 13h4"></path><path d="M12 18h6a2 2 0 0 1 2 2v1"></path><path d="M12 8h8"></path><path d="M16 8V5a2 2 0 0 1 2-2"></path><circle cx="16" cy="13" r=".5"></circle><circle cx="18" cy="3" r=".5"></circle><circle cx="20" cy="21" r=".5"></circle><circle cx="20" cy="8" r=".5"></circle></svg>
+            <span class="nav-label">How to Think About AI</span>
+          </a>
+          <a class="nav-item" href="#value">
+            <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4"></path><path d="M12 17v4"></path><path d="M4.93 4.93l2.83 2.83"></path><path d="M16.24 16.24l2.83 2.83"></path><path d="M3 12h4"></path><path d="M17 12h4"></path><path d="M4.93 19.07l2.83-2.83"></path><path d="M16.24 7.76l2.83-2.83"></path><circle cx="12" cy="12" r="3"></circle></svg>
+            <span class="nav-label">Tools &amp; Tech</span>
+          </a>
+          <a class="nav-item" href="#models">
+            <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"></path><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"></path><path d="M12 18V6"></path></svg>
+            <span class="nav-label">Models and Cost</span>
+          </a>
+          <a class="nav-item" href="#limits">
+            <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a3 3 0 0 0-3 3v1H8a2 2 0 0 0-2 2v3a6 6 0 0 0 12 0V9a2 2 0 0 0-2-2h-1V6a3 3 0 0 0-3-3Z"></path><path d="M9 13c.6.7 1.5 1 3 1s2.4-.3 3-1"></path><path d="M10 9h.01"></path><path d="M14 9h.01"></path><path d="M8 21h8"></path></svg>
+            <span class="nav-label">Working with AI</span>
+          </a>
+          <a class="nav-item" href="#security">
+            <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg>
+            <span class="nav-label">Security and Governance</span>
+          </a>
+          <a class="nav-item" href="#implementation">
+            <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="8" x="3" y="3" rx="2"></rect><path d="M7 11v4a2 2 0 0 0 2 2h4"></path><rect width="8" height="8" x="13" y="13" rx="2"></rect></svg>
+            <span class="nav-label">Implementation Ideas</span>
+          </a>
+        </nav>
+
+        <div class="waves" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 600" preserveAspectRatio="none">
+            <path d="M0 80c100-40 190-150 360-200l0 720-360 0z" fill="#A0D0F0" opacity="0.02"/>
+            <path d="M0 140c90-40 200-150 360-200l0 660-360 0z" fill="#7EB8E0" opacity="0.04"/>
+            <path d="M0 200c100-40 190-150 360-200l0 600-360 0z" fill="#68A8E0" opacity="0.07"/>
+            <path d="M0 260c90-40 200-150 360-200l0 540-360 0z" fill="#5898D8" opacity="0.12"/>
+            <path d="M0 320c100-40 190-150 360-200l0 480-360 0z" fill="#4A88CF" opacity="0.17"/>
+            <path d="M0 380c90-40 200-150 360-200l0 420-360 0z" fill="#4078C5" opacity="0.23"/>
+            <path d="M0 440c100-40 190-150 360-200l0 360-360 0z" fill="#3565B5" opacity="0.3"/>
+            <path d="M0 500c90-30 200-150 360-200l0 300-360 0z" fill="#2A52A0" opacity="0.38"/>
+          </svg>
+        </div>
+
+      </aside>
+
+      <main class="content-area" id="content-area">
+        <div class="content-wrap">
+          <section class="section-card" id="overview">
+            <div class="section-tag">Overview</div>
+            <h1 class="section-title">Introduction</h1>
+            <p class="lead">I lead data and AI at the largest publicly traded SFR REIT in the country, based in Southern California. I work across functions like asset management, pricing, finance, and accounting, so I spend a lot of time thinking about how technology can support the actual work of the business.</p>
+            <div class="body">
+              <p>This year, I led an initiative to integrate AI more deeply into our workflows. A big part of that work was talking directly with the people doing the work: understanding their process, their comfort level with technology, and the kinds of tools that would be intuitive enough to become part of their day-to-day routine. I also led workshops focused on how to think about AI and how to use it in ways that are tied to real business problems.</p>
+              <p>AI has been a passion of mine for years, and my background in machine learning and software engineering gave me an edge in understanding how these systems work, evaluating the tools as they evolved, and seeing where the technology was headed. That foundation helped me stay close to the cutting edge and put me in a position to lead this integration effort across the company.</p>
+              <p>We have seen a clear and significant increase in productivity, and the team is shipping faster than before. A big reason is that AI can now take on much of the tedious technical work that used to slow people down or keep them boxed into narrow roles. That allows people to contribute more broadly, and it puts even more value on the things that matter most: domain knowledge, judgment, creativity, and a clear understanding of the business problem in front of you. <strong>The technology is here. The real question is how to use it well and how to help people work with it in a way that actually improves the business.</strong></p>
+              <p>What follows is a practical crash course in what I believe leaders need to understand, what they need to watch for, and what it actually takes to become an AI-native company, based on my experience helping transform how our team works with AI inside the largest publicly traded SFR REIT in the country.</p>
+            </div>
+          </section>
+
+          <section class="section-card" id="philosophy">
+            <div class="section-tag">How to Think About AI</div>
+            <h2 class="section-title">AI as a digital twin</h2>
+            <div class="body">
+              <p>Coming into this, the mentality should be that <strong>AI is your digital twin, not your replacement.</strong> By replacement, I do not mean replacing your job. I mean replacing your intuition, your domain knowledge, and your judgment. That is the wrong way to think about it. The right way to think about AI is as a working extension of you: something that can take on the tedious and technical parts of the job so you can move faster and operate at a higher level.</p>
+
+              <p>That distinction matters. If someone says, “Let’s just give all of our data to AI and have it build the model for us,” that is usually the wrong framing. <strong>The best model should still come from the people who understand the business, the constraints, the market, and the relationships that shape the decision.</strong> AI should not substitute for that understanding. It should help codify it. It should help turn that thinking into code, functions, automations, analyses, and tools that would have been much harder or slower to build before.</p>
+
+              <p>That is also why this moment is different from the earlier wave of AI tools that mostly summarized documents or rewrote emails. <strong>The bigger shift now is from read-only AI to read-and-write AI:</strong> tools that do not just respond to a prompt, but can help you build, execute, and produce real outputs. When that happens, the role of the employee starts to change. <strong>People become orchestrators of AI.</strong> They are no longer limited as tightly by the technical barriers that used to define what they could and could not do.</p>
+
+              <p>Take accounting as a simple example. If someone owns a recurring monthly Excel process, AI can help turn that workflow into code or functions that automate much of the work on a repeatable cadence. But the value still comes from the person explaining the process clearly: what the files are, what the logic is, what the exceptions are, and what actually matters to the business. <strong>In that sense, articulation becomes a critical skill.</strong> The better someone can express their logic, constraints, and intent, the more effectively AI can help turn that into something useful. And once that tedious work is off their plate, they have more room to improve the workflow itself: how reporting can be better, where the process can be tightened, and how the work can keep getting smarter over time.</p>
+
+              <p>That is why I believe this is the future of work across industries. Roles do not disappear, but they do change. <strong>As technical barriers fall, the real edge becomes domain knowledge, creativity, judgment, and articulation.</strong> Those things always mattered. What is changing is that AI now gives people much more leverage to act on them.</p>
+            </div>
+          </section>
+
+          <section class="section-card" id="value">
+            <div class="section-tag">Tools &amp; Tech</div>
+            <h2 class="section-title">The new operating system for work</h2>
+            <div class="body">
+              <p>Many companies begin with AI in the browser or with built-in copilots inside the software they already use. That is a reasonable starting point, but it is usually not enough for a real enterprise transformation. <strong>The tools that matter most now are what people often call agentic AI tools.</strong> Put simply, these are tools that can help do work, not just answer questions. <strong>They move AI from read-only to read-and-write:</strong> from generating text to helping build, execute, and produce real outputs inside a workflow.</p>
+              <p>If a firm wants to become truly AI-native, this is the category of tooling it should be moving toward. Three of the most important platforms to evaluate today are OpenAI Codex, Claude Code, and Cursor Enterprise.</p>
+            </div>
+            <div class="tools-grid">
+              <article class="tool-card codex">
+                <div class="tool-waves" aria-hidden="true">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 420" preserveAspectRatio="none">
+                    <path class="wave-1" d="M0 72c100-34 188-116 360-158l0 506-360 0z"/>
+                    <path class="wave-2" d="M0 108c92-34 196-114 360-152l0 470-360 0z"/>
+                    <path class="wave-3" d="M0 144c100-32 188-112 360-150l0 434-360 0z"/>
+                    <path class="wave-4" d="M0 180c92-30 196-110 360-146l0 398-360 0z"/>
+                    <path class="wave-5" d="M0 216c100-30 188-108 360-142l0 362-360 0z"/>
+                    <path class="wave-6" d="M0 252c92-24 196-104 360-136l0 326-360 0z"/>
+                  </svg>
+                </div>
+                <div class="tool-card-header">
+                  <div class="tool-card-meta">
+                    <h3>Codex</h3>
+                  </div>
+                  <img class="tool-card-logo openai" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNzIxIiBoZWlnaHQ9IjcyMSIgdmlld0JveD0iMCAwIDcyMSA3MjEiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGNsaXAtcGF0aD0idXJsKCNjbGlwMF8xNjM3XzI5MzQpIj4KPGcgY2xpcC1wYXRoPSJ1cmwoI2NsaXAxXzE2MzdfMjkzNCkiPgo8cGF0aCBkPSJNMzA0LjI0NiAyOTQuNjExVjI0OS4wMjhDMzA0LjI0NiAyNDUuMTg5IDMwNS42ODcgMjQyLjMwOSAzMDkuMDQ0IDI0MC4zOTJMNDAwLjY5MiAxODcuNjEyQzQxMy4xNjcgMTgwLjQxNSA0MjguMDQyIDE3Ny4wNTggNDQzLjM5NCAxNzcuMDU4QzUwMC45NzEgMTc3LjA1OCA1MzcuNDQgMjIxLjY4MiA1MzcuNDQgMjY5LjE4MkM1MzcuNDQgMjcyLjU0IDUzNy40NCAyNzYuMzc5IDUzNi45NTkgMjgwLjIxOEw0NDEuOTU0IDIyNC41NThDNDM2LjE5NyAyMjEuMjAxIDQzMC40MzcgMjIxLjIwMSA0MjQuNjggMjI0LjU1OEwzMDQuMjQ2IDI5NC42MTFaTTUxOC4yNDUgNDcyLjE0NVYzNjMuMjI0QzUxOC4yNDUgMzU2LjUwNSA1MTUuMzY0IDM1MS43MDcgNTA5LjYwOCAzNDguMzQ5TDM4OS4xNzQgMjc4LjI5Nkw0MjguNTE5IDI1NS43NDNDNDMxLjg3NyAyNTMuODI2IDQzNC43NTcgMjUzLjgyNiA0MzguMTE1IDI1NS43NDNMNTI5Ljc2MiAzMDguNTIzQzU1Ni4xNTQgMzIzLjg3OSA1NzMuOTA1IDM1Ni41MDUgNTczLjkwNSAzODguMTcxQzU3My45MDUgNDI0LjYzNiA1NTIuMzE1IDQ1OC4yMjUgNTE4LjI0NSA0NzIuMTQxVjQ3Mi4xNDVaTTI3NS45MzcgMzc2LjE4MkwyMzYuNTkyIDM1My4xNTJDMjMzLjIzNSAzNTEuMjM1IDIzMS43OTQgMzQ4LjM1NCAyMzEuNzk0IDM0NC41MTVWMjM4Ljk1NkMyMzEuNzk0IDE4Ny42MTcgMjcxLjEzOSAxNDguNzQ5IDMyNC40IDE0OC43NDlDMzQ0LjU1NSAxNDguNzQ5IDM2My4yNjQgMTU1LjQ2OCAzNzkuMTAyIDE2Ny40NjNMMjg0LjU3OCAyMjIuMTY0QzI3OC44MjIgMjI1LjUyMSAyNzUuOTQyIDIzMC4zMTkgMjc1Ljk0MiAyMzcuMDM5VjM3Ni4xODZMMjc1LjkzNyAzNzYuMTgyWk0zNjAuNjI2IDQyNS4xMjJMMzA0LjI0NiAzOTMuNDU1VjMyNi4yODNMMzYwLjYyNiAyOTQuNjE2TDQxNy4wMDIgMzI2LjI4M1YzOTMuNDU1TDM2MC42MjYgNDI1LjEyMlpNMzk2Ljg1MiA1NzAuOTg5QzM3Ni42OTggNTcwLjk4OSAzNTcuOTg5IDU2NC4yNyAzNDIuMTUxIDU1Mi4yNzZMNDM2LjY3NCA0OTcuNTc0QzQ0Mi40MzEgNDk0LjIxNyA0NDUuMzExIDQ4OS40MTkgNDQ1LjMxMSA0ODIuNjk5VjM0My41NTJMNDg1LjEzOCAzNjYuNTgyQzQ4OC40OTUgMzY4LjQ5OSA0ODkuOTM2IDM3MS4zNzkgNDg5LjkzNiAzNzUuMjE5VjQ4MC43NzhDNDg5LjkzNiA1MzIuMTE3IDQ1MC4xMDkgNTcwLjk4NSAzOTYuODUyIDU3MC45ODVWNTcwLjk4OVpNMjgzLjEzNCA0NjMuOTlMMTkxLjQ4NiA0MTEuMjExQzE2NS4wOTQgMzk1Ljg1NCAxNDcuMzQzIDM2My4yMjkgMTQ3LjM0MyAzMzEuNTYyQzE0Ny4zNDMgMjk0LjYxNiAxNjkuNDE1IDI2MS41MDkgMjAzLjQ4IDI0Ny41OTNWMzU2Ljk5MUMyMDMuNDggMzYzLjcxIDIwNi4zNjEgMzY4LjUwOCAyMTIuMTE3IDM3MS44NjZMMzMyLjA3NCA0NDEuNDM3TDI5Mi43MjkgNDYzLjk5QzI4OS4zNzIgNDY1LjkwNyAyODYuNDkxIDQ2NS45MDcgMjgzLjEzNCA0NjMuOTlaTTI3Ny44NTkgNTQyLjY4QzIyMy42MzkgNTQyLjY4IDE4My44MTMgNTAxLjg5NSAxODMuODEzIDQ1MS41MTRDMTgzLjgxMyA0NDcuNjc1IDE4NC4yOTQgNDQzLjgzNiAxODQuNzcxIDQzOS45OTdMMjc5LjI5NSA0OTQuNjk4QzI4NS4wNTEgNDk4LjA1NiAyOTAuODEyIDQ5OC4wNTYgMjk2LjU2OCA0OTQuNjk4TDQxNy4wMDIgNDI1LjEyN1Y0NzAuNzFDNDE3LjAwMiA0NzQuNTQ5IDQxNS41NjIgNDc3LjQyOSA0MTIuMjA0IDQ3OS4zNDZMMzIwLjU1NyA1MzIuMTI2QzMwOC4wODEgNTM5LjMyMyAyOTMuMjA2IDU0Mi42OCAyNzcuODU0IDU0Mi42OEgyNzcuODU5Wk0zOTYuODUyIDU5OS43NzZDNDU0LjkxMSA1OTkuNzc2IDUwMy4zNyA1NTguNTEzIDUxNC40MSA1MDMuODEyQzU2OC4xNDkgNDg5Ljg5NiA2MDIuNjk2IDQzOS41MTUgNjAyLjY5NiAzODguMTc2QzYwMi42OTYgMzU0LjU4NyA1ODguMzAzIDMyMS45NjIgNTYyLjM5MiAyOTguNDVDNTY0Ljc5MSAyODguMzczIDU2Ni4yMzEgMjc4LjI5NiA1NjYuMjMxIDI2OC4yMjRDNTY2LjIzMSAxOTkuNjExIDUxMC41NzEgMTQ4LjI2NyA0NDYuMjc0IDE0OC4yNjdDNDMzLjMyMiAxNDguMjY3IDQyMC44NDYgMTUwLjE4NCA0MDguMzcgMTU0LjUwNUMzODYuNzc1IDEzMy4zOTIgMzU3LjAyNiAxMTkuOTU4IDMyNC40IDExOS45NThDMjY2LjM0MiAxMTkuOTU4IDIxNy44ODMgMTYxLjIyIDIwNi44NDMgMjE1LjkyMUMxNTMuMTA0IDIyOS44MzcgMTE4LjU1NyAyODAuMjE4IDExOC41NTcgMzMxLjU1N0MxMTguNTU3IDM2NS4xNDYgMTMyLjk1IDM5Ny43NzEgMTU4Ljg2MSA0MjEuMjgzQzE1Ni40NjIgNDMxLjM2IDE1NS4wMjIgNDQxLjQzNyAxNTUuMDIyIDQ1MS41MUMxNTUuMDIyIDUyMC4xMjMgMjEwLjY4MiA1NzEuNDY2IDI3NC45NzggNTcxLjQ2NkMyODcuOTMxIDU3MS40NjYgMzAwLjQwNyA1NjkuNTQ5IDMxMi44ODMgNTY1LjIyOEMzMzQuNDczIDU4Ni4zNDEgMzY0LjIyMiA1OTkuNzc2IDM5Ni44NTIgNTk5Ljc3NloiIGZpbGw9ImJsYWNrIi8+CjwvZz4KPC9nPgo8ZGVmcz4KPGNsaXBQYXRoIGlkPSJjbGlwMF8xNjM3XzI5MzQiPgo8cmVjdCB3aWR0aD0iNzIwIiBoZWlnaHQ9IjcyMCIgZmlsbD0id2hpdGUiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAuNjA2OTM0IDAuMDk5OTc1NikiLz4KPC9jbGlwUGF0aD4KPGNsaXBQYXRoIGlkPSJjbGlwMV8xNjM3XzI5MzQiPgo8cmVjdCB3aWR0aD0iNDg0LjEzOSIgaGVpZ2h0PSI0NzkuODE4IiBmaWxsPSJ3aGl0ZSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTE4LjU1NyAxMTkuOTU4KSIvPgo8L2NsaXBQYXRoPgo8L2RlZnM+Cjwvc3ZnPgo=" alt="OpenAI logo">
+                </div>
+                <p>OpenAI Codex is especially strong at code, logic, and complex problem solving. It is very good at helping people build things, automate technical work, and reason through difficult problems. Where it is less strong is design-heavy work, especially front-end design and other more creative visual tasks.</p>
+                <a class="tool-card-link" href="https://www.youtube.com/watch?v=HFM3se4lNiw" target="_blank" rel="noreferrer">Click here for more info</a>
+              </article>
+              <article class="tool-card claude">
+                <div class="tool-waves" aria-hidden="true">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 420" preserveAspectRatio="none">
+                    <path class="wave-1" d="M0 72c100-34 188-116 360-158l0 506-360 0z"/>
+                    <path class="wave-2" d="M0 108c92-34 196-114 360-152l0 470-360 0z"/>
+                    <path class="wave-3" d="M0 144c100-32 188-112 360-150l0 434-360 0z"/>
+                    <path class="wave-4" d="M0 180c92-30 196-110 360-146l0 398-360 0z"/>
+                    <path class="wave-5" d="M0 216c100-30 188-108 360-142l0 362-360 0z"/>
+                    <path class="wave-6" d="M0 252c92-24 196-104 360-136l0 326-360 0z"/>
+                  </svg>
+                </div>
+                <div class="tool-card-header">
+                  <div class="tool-card-meta">
+                    <h3>Claude</h3>
+                  </div>
+                  <img class="tool-card-logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxODQgNDAiIGNsYXNzPSJ0ZXh0LXRleHQtMDAwIGgtNiBzbTpoLTciIGZpbGw9ImN1cnJlbnRDb2xvciI+PHBhdGggc2hhcGUtcmVuZGVyaW5nPSJvcHRpbWl6ZVF1YWxpdHkiIGZpbGw9IiNEOTc3NTciIGQ9Im03Ljc1IDI2LjI3IDcuNzctNC4zNi4xMy0uMzgtLjEzLS4yMWgtLjM4bC0xLjMtLjA4LTQuNDQtLjEyLTMuODUtLjE2LTMuNzMtLjItLjk0LS4yTDAgMTkuNGwuMDktLjU4Ljc5LS41MyAxLjEzLjEgMi41LjE3IDMuNzUuMjYgMi43Mi4xNiA0LjAzLjQyaC42NGwuMDktLjI2LS4yMi0uMTYtLjE3LS4xNi0zLjg4LTIuNjMtNC4yLTIuNzgtMi4yLTEuNkwzLjg4IDExbC0uNi0uNzYtLjI2LTEuNjZMNC4xIDcuMzlsMS40NS4xLjM3LjEgMS40NyAxLjEzIDMuMTQgMi40MyA0LjEgMy4wMi42LjUuMjQtLjE3LjAzLS4xMi0uMjctLjQ1TDEzIDkuOWwtMi4zOC00LjEtMS4wNi0xLjctLjI4LTEuMDJjLS4xLS40Mi0uMTctLjc3LS4xNy0xLjJMMTAuMzQuMjFsLjY4LS4yMiAxLjY0LjIyLjY5LjYgMS4wMiAyLjMzIDEuNjUgMy42NyAyLjU2IDQuOTkuNzUgMS40OC40IDEuMzcuMTUuNDJoLjI2di0uMjRsLjIxLTIuODEuMzktMy40NS4zOC00LjQ0LjEzLTEuMjUuNjItMS41TDIzLjEuNTdsLjk2LjQ2Ljc5IDEuMTMtLjExLjczLS40NyAzLjA1LS45MiA0Ljc4LS42IDMuMmguMzVsLjQtLjQgMS42Mi0yLjE1IDIuNzItMy40IDEuMi0xLjM1IDEuNC0xLjQ5LjktLjcxaDEuN2wxLjI1IDEuODYtLjU2IDEuOTItMS43NSAyLjIyLTEuNDUgMS44OC0yLjA4IDIuOC0xLjMgMi4yNC4xMi4xOC4zMS0uMDMgNC43LTEgMi41NC0uNDYgMy4wMy0uNTIgMS4zNy42NC4xNS42NS0uNTQgMS4zMy0zLjI0LjgtMy44Ljc2LTUuNjYgMS4zNC0uMDcuMDUuMDguMSAyLjU1LjI0IDEuMDkuMDZoMi42N2w0Ljk3LjM3IDEuMy44Ni43OCAxLjA1LS4xMy44LTIgMS4wMi0yLjctLjY0LTYuMy0xLjUtMi4xNi0uNTRoLS4zdi4xOGwxLjggMS43NiAzLjMgMi45OCA0LjEzIDMuODQuMjEuOTUtLjUzLjc1LS41Ni0uMDgtMy42My0yLjczLTEuNC0xLjIzLTMuMTctMi42N2gtLjIxdi4yOGwuNzMgMS4wNyAzLjg2IDUuOC4yIDEuNzgtLjI4LjU4LTEgLjM1LTEuMS0uMkwyNiAzMy4xNGwtMi4zMy0zLjU3LTEuODgtMy4yLS4yMy4xMy0xLjExIDExLjk1LS41Mi42MS0xLjIuNDYtMS0uNzYtLjUzLTEuMjMuNTMtMi40My42NC0zLjE3LjUyLTIuNTIuNDctMy4xMy4yOC0xLjA0LS4wMi0uMDctLjIzLjAzLTIuMzYgMy4yNC0zLjU5IDQuODUtMi44NCAzLjA0LS42OC4yNy0xLjE4LS42MS4xMS0xLjA5LjY2LS45NyAzLjkzLTUgMi4zNy0zLjEgMS41My0xLjc5LS4wMS0uMjZoLS4wOUw2LjggMzAuNTZsLTEuODYuMjQtLjgtLjc1LjEtMS4yMy4zOC0uNCAzLjE0LTIuMTZaIi8+PHBhdGggc2hhcGUtcmVuZGVyaW5nPSJvcHRpbWl6ZVF1YWxpdHkiIGQ9Ik02NC40OCAzMy41NGMtNS4wMiAwLTguNDUtMi44LTEwLjA3LTcuMTFhMTkuMTkgMTkuMTkgMCAwIDEtMS4yMy03LjAzYzAtNy4yMyAzLjI0LTEyLjI1IDEwLjQtMTIuMjUgNC44MSAwIDcuNzggMi4xIDkuNDcgNy4xMWgyLjA2bC0uMjgtNi45MWMtMi44OC0xLjg2LTYuNDgtMi44LTEwLjg2LTIuOC02LjE3IDAtMTEuNDIgMi43Ni0xNC4zNCA3Ljc0YTE2Ljc3IDE2Ljc3IDAgMCAwLTIuMjIgOC42NWMwIDUuNTMgMi42MSAxMC40MyA3LjUxIDEzLjE1YTE3LjUxIDE3LjUxIDAgMCAwIDguNzMgMi4wNmM0Ljc4IDAgOC41Ny0uOTEgMTEuOTMtMi41bC44Ny03LjYyaC0yLjFjLTEuMjYgMy40OC0yLjc2IDUuNTctNS4yNSA2LjY4LTEuMjIuNTUtMi43Ni44My00LjYyLjgzWk04Ni4xMyA3LjE1bC4yLTMuNGgtMS40MmwtNi4zMiAxLjl2MS4wM2wyLjggMS4zdjIzLjc4YzAgMS42Mi0uODMgMS45OC0zIDIuMjV2MS43NGgxMC43NXYtMS43NGMtMi4xOC0uMjctMy0uNjMtMy0yLjI1VjcuMTZabTQyLjc1IDI5aC44M2w3LjI3LTEuMzh2LTEuNzhsLTEuMDItLjA4Yy0xLjctLjE2LTIuMTQtLjUxLTIuMTQtMS45VjE4LjMzbC4yLTQuMDdoLTEuMTVsLTYuODcuOTl2MS43NGwuNjcuMTJjMS44Ni4yNyAyLjQxLjc5IDIuNDEgMi4wOXYxMS4zYy0xLjc4IDEuMzgtMy40OCAyLjI1LTUuNSAyLjI1LTIuMjQgMC0zLjYzLTEuMTQtMy42My0zLjhWMTguMzRsLjItNC4wN2gtMS4xOGwtNi44OC45OXYxLjc0bC43MS4xMmMxLjg2LjI3IDIuNDEuNzkgMi40MSAyLjA5djEwLjQzYzAgNC40MiAyLjUgNi41MiA2LjQ4IDYuNTIgMy4wNCAwIDUuNTMtMS42MiA3LjQtMy44N2wtLjIgMy44N1pNMTA4LjkgMjIuMDhjMC01LjY1LTMtNy44Mi04LjQyLTcuODItNC43OCAwLTguMjUgMS45OC04LjI1IDUuMjYgMCAuOTguMzUgMS43MyAxLjA2IDIuMjVsMy42NC0uNDhjLS4xNi0xLjEtLjI0LTEuNzctLjI0LTIuMDUgMC0xLjg2Ljk5LTIuOCAzLTIuOCAyLjk3IDAgNC40NyAyLjA5IDQuNDcgNS40NXYxLjFsLTcuNSAyLjI1Yy0yLjUuNjgtMy45MiAxLjI3LTQuODcgMi42NWE1IDUgMCAwIDAtLjcgMi44YzAgMy4yIDIuMiA1LjQ2IDUuOTYgNS40NiAyLjcyIDAgNS4xMy0xLjIzIDcuMjMtMy41Ni43NSAyLjMzIDEuOSAzLjU2IDMuOTUgMy41NiAxLjY2IDAgMy4xNi0uNjcgNC41LTEuOThsLS40LTEuMzhjLS41OC4xNi0xLjE0LjI0LTEuNzMuMjQtMS4xNSAwLTEuNy0uOTEtMS43LTIuNjl2LTguMjZabS05LjYgMTAuODdjLTIuMDUgMC0zLjMyLTEuMTktMy4zMi0zLjI4IDAtMS40Mi42Ny0yLjI1IDIuMS0yLjczbDYuMDgtMS45M3Y1Ljg0Yy0xLjk0IDEuNDctMy4wOCAyLjEtNC44NiAyLjFabTYzLjMgMS44MnYtMS43OGwtMS4wMy0uMDhjLTEuNy0uMTYtMi4xMy0uNTEtMi4xMy0xLjlWNy4xNWwuMi0zLjRoLTEuNDNsLTYuMzIgMS45djEuMDNsMi44IDEuM3Y3LjgyYTguODMgOC44MyAwIDAgMC01LjM3LTEuNTRjLTYuMjggMC0xMS4xOCA0Ljc4LTExLjE4IDExLjkzIDAgNS44OSAzLjUyIDkuOTYgOS4zMiA5Ljk2IDMgMCA1LjYxLTEuNDYgNy4yMy0zLjcybC0uMiAzLjcyaC44NGw3LjI3LTEuMzhabS0xMy4xNi0xOC4xNGMzIDAgNS4yNSAxLjc0IDUuMjUgNC45NHY5YTcuMiA3LjIgMCAwIDEtNS4yMSAyLjFjLTQuMyAwLTYuNDgtMy40LTYuNDgtNy45NCAwLTUuMSAyLjQ5LTguMSA2LjQ0LTguMVptMjguNTMgNC41Yy0uNTYtMi42NC0yLjE4LTQuMTQtNC40My00LjE0LTMuMzYgMC01LjY5IDIuNTMtNS42OSA2LjE2IDAgNS4zNyAyLjg0IDguODUgNy40MyA4Ljg1YTguNiA4LjYgMCAwIDAgNy4zOS00LjM1bDEuMzQuMzZjLS42IDQuNjYtNC44MiA4LjE0LTEwIDguMTQtNi4wOCAwLTEwLjI3LTQuNS0xMC4yNy0xMC45IDAtNi40NSA0LjU1LTEwLjk5IDEwLjYzLTEwLjk5IDQuNTQgMCA3Ljc0IDIuNzMgOC43NyA3LjQ3bC0xNS44NCA0Ljg2di0yLjE0bDEwLjY3LTMuMzFaIi8+PC9zdmc+" alt="Anthropic Claude logo">
+                </div>
+                <p>Claude Code is best thought of as the strongest all-around option. It performs well across a wide range of tasks and is often the most balanced tool when you want something that can handle many different kinds of work well. The main tradeoff is cost: it can become expensive as usage grows.</p>
+                <a class="tool-card-link" href="https://www.youtube.com/watch?v=HTu1OGWAn5w&t=30s" target="_blank" rel="noreferrer">Click here for more info</a>
+              </article>
+              <article class="tool-card cursor">
+                <div class="tool-waves" aria-hidden="true">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 420" preserveAspectRatio="none">
+                    <path class="wave-1" d="M0 72c100-34 188-116 360-158l0 506-360 0z"/>
+                    <path class="wave-2" d="M0 108c92-34 196-114 360-152l0 470-360 0z"/>
+                    <path class="wave-3" d="M0 144c100-32 188-112 360-150l0 434-360 0z"/>
+                    <path class="wave-4" d="M0 180c92-30 196-110 360-146l0 398-360 0z"/>
+                    <path class="wave-5" d="M0 216c100-30 188-108 360-142l0 362-360 0z"/>
+                    <path class="wave-6" d="M0 252c92-24 196-104 360-136l0 326-360 0z"/>
+                  </svg>
+                </div>
+                <div class="tool-card-header">
+                  <div class="tool-card-meta">
+                    <h3>Cursor</h3>
+                  </div>
+                  <img class="tool-card-logo" src="data:image/svg+xml;base64,PHN2ZyBmaWxsPSJub25lIiBjbGFzcz0idy1bOTUuMzdweF0gbGc6dy1bOTUuNzVweF0iIHZpZXdCb3g9IjAgMCAyMTkzIDU0NSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgb3ZlcmZsb3c9InZpc2libGUiIHdpZHRoPSIyMTkzIiBoZWlnaHQ9IjU0NSI+PGcgZmlsbD0iIzAwMDAwMCI+PHBhdGggZD0ibTQ2Ni4zODMgMTM3LjA3My0yMDYuNDY5LTExOS4yMDM0Yy02LjYzLTMuODI4Ny0xNC44MTEtMy44Mjg3LTIxLjQ0MSAwbC0yMDYuNDU4NiAxMTkuMjAzNGMtNS41NzM0IDMuMjE4LTkuMDE0NCA5LjE2OS05LjAxNDQgMTUuNjE1djI0MC4zNzVjMCA2LjQzNiAzLjQ0MSAxMi4zOTcgOS4wMTQ0IDE1LjYxNWwyMDYuNDY4NiAxMTkuMjAzYzYuNjMgMy44MjkgMTQuODExIDMuODI5IDIxLjQ0MSAwbDIwNi40NjgtMTE5LjIwM2M1LjU3NC0zLjIxOCA5LjAxNS05LjE3IDkuMDE1LTE1LjYxNXYtMjQwLjM3NWMwLTYuNDM2LTMuNDQxLTEyLjM5Ny05LjAxNS0xNS42MTV6bS0xMi45NjkgMjUuMjUtMTk5LjMxNiAzNDUuMjIzYy0xLjM0NyAyLjMyNi00LjkwNCAxLjM3Ni00LjkwNC0xLjMxOXYtMjI2LjA0OGMwLTQuNTE3LTIuNDE0LTguNjk1LTYuMzMtMTAuOTYzbC0xOTUuNzU3Ny0xMTMuMDE5Yy0yLjMyNjMtMS4zNDctMS4zNzY0LTQuOTA1IDEuMzE4Mi00LjkwNWgzOTguNjMwNWM1LjY2MSAwIDkuMTk5IDYuMTM2IDYuMzY4IDExLjA0MWgtLjAwOXoiIGZpbGw9IiMwMDAwMDAiPjwvcGF0aD48cGF0aCBkPSJtNzIzLjI1MyAxNDguODRoODcuODU2djQ4LjM5N2gtODQuODgxYy00NS43ODkgMC04MS41MjcgMjYuNDMyLTgxLjUyNyA4Mi4yNzNzMzUuNzM4IDgyLjI3MyA4MS41MjcgODIuMjczaDg0Ljg4MXY0OC4zOTdoLTkxLjU3OGMtNzYuNjkxIDAtMTMxLjAzOS00NS4wNDMtMTMxLjAzOS0xMzAuNjYgMC04NS42MTggNTguMDctMTMwLjY2MSAxMzQuNzYxLTEzMC42NjF6IiBmaWxsPSIjMDAwMDAwIj48L3BhdGg+PHBhdGggZD0ibTg1NS43ODEgMTQ4Ljg0aDU0LjM0OHYxNTkuN2MwIDM5LjgyOCAxOC4yNDIgNTguNDQ4IDYxLjA1NiA1OC40NDggNDIuODE1IDAgNjEuMDU1LTE4LjYxIDYxLjA1NS01OC40NDh2LTE1OS43aDU0LjM1djE3MC44NjZjMCA1OC4wNzEtMzYuODUgOTQuOTMzLTExNS40MDUgOTQuOTMzLTc4LjU1MSAwLTExNS40MDQtMzcuMjMxLTExNS40MDQtOTUuMzAxeiIgZmlsbD0iIzAwMDAwMCI+PC9wYXRoPjxwYXRoIGQ9Im0xMzcwLjYyIDIyMi45MTNjMCAyOS4wNC0xNi43NSA1MS4zNzItMzkuMDkgNjEuMDU2di43NDZjMjMuNDUgMy4zNTQgMzUuMzcgMjAuMTAzIDM1LjczIDQyLjgxNGwxLjEyIDgyLjY0MWgtNTQuMzVsLTEuMTEtNzMuNzA1Yy0uMzctMTYuMzgxLTEwLjA2LTI2LjQzMi0yOS40MS0yNi40MzJoLTkwLjQ3djEwMC4xMzdoLTU0LjM0di0yNjEuMzNoMTUwLjAyYzQ5LjE1IDAgODEuOSAyNC45NCA4MS45IDc0LjA4M3ptLTU0LjczIDcuNDU0YzAtMjIuMzMzLTExLjkxLTM0LjYyMy0zNC4yNC0zNC42MjNoLTg4LjYxdjY5LjIzNmg4OS4zNGMyMC40NyAwIDMzLjUxLTEyLjI4MSAzMy41MS0zNC42MjN6IiBmaWxsPSIjMDAwMDAwIj48L3BhdGg+PHBhdGggZD0ibTE1NzYuMDkgMzMzLjg1YzAtMTguNjEtMTEuOTEtMjYuNDMyLTI5Ljc3LTI3LjkxNWwtNjAuMzEtNS41ODNjLTUyLjEyLTQuODM3LTc5LjMtMjUuMzE4LTc5LjMtNzQuODMgMC00OS41MTEgMzMuNTEtNzYuNjkgODEuNTMtNzYuNjloMTMzLjI3djQ2LjkwNGgtMTI5LjU1Yy0xOC42MSAwLTMwLjUyIDkuNjgzLTMwLjUyIDI4LjI5NCAwIDE4LjYxIDEyLjI4IDI3LjU0NyAzMC45IDI5LjA0bDYxLjQyIDUuMjE0YzQ2LjU0IDQuMDkxIDc3LjA2IDI1LjMxOCA3Ny4wNiA3NS4xOThzLTMyLjM4IDc2LjY5LTc4LjE3IDc2LjY5aC0xMzkuMjN2LTQ2LjkwNGgxMzQuMDFjMTcuNSAwIDI4LjY2LTExLjkxMiAyOC42Ni0yOS40MDh6IiBmaWxsPSIjMDAwMDAwIj48L3BhdGg+PHBhdGggZD0ibTE3ODkuNzkgMTQ0LjM3M2M4MS44OSAwIDEzMy42NSA1Mi40ODcgMTMzLjY1IDEzNC43NjEgMCA4Mi4yNzMtNTMuOTggMTM1LjUwNi0xMzUuODggMTM1LjUwNnMtMTMzLjY1LTUzLjIzMy0xMzMuNjUtMTM1LjUwNmMwLTgyLjI3NCA1My45OC0xMzQuNzYxIDEzNS44OC0xMzQuNzYxem03Ny40MyAxMzUuMTI5YzAtNTUuMDk1LTMyLjAyLTg3LjQ3OS03OC41Ni04Ny40NzktNDYuNTMgMC03OC41NSAzMi4zODQtNzguNTUgODcuNDc5IDAgNTUuMDk0IDMyLjAyIDg3LjQ3OCA3OC41NSA4Ny40NzggNDYuNTQgMCA3OC41Ni0zMi4zODQgNzguNTYtODcuNDc4eiIgZmlsbD0iIzAwMDAwMCI+PC9wYXRoPjxwYXRoIGQ9Im0yMTkyLjk1IDIyMi45MTNjMCAyOS4wNC0xNi43NSA1MS4zNzItMzkuMSA2MS4wNTZ2Ljc0NmMyMy40NiAzLjM1NCAzNS4zNyAyMC4xMDMgMzUuNzQgNDIuODE0bDEuMTIgODIuNjQxaC01NC4zNWwtMS4xMi03My43MDVjLS4zNi0xNi4zODEtMTAuMDUtMjYuNDMyLTI5LjQtMjYuNDMyaC05MC40N3YxMDAuMTM3aC01NC4zNXYtMjYxLjMzaDE1MC4wM2M0OS4xNCAwIDgxLjkgMjQuOTQgODEuOSA3NC4wODN6bS01NC43MyA3LjQ1NGMwLTIyLjMzMy0xMS45MS0zNC42MjMtMzQuMjUtMzQuNjIzaC04OC42djY5LjIzNmg4OS4zNGMyMC40NyAwIDMzLjUxLTEyLjI4MSAzMy41MS0zNC42MjN6IiBmaWxsPSIjMDAwMDAwIj48L3BhdGg+PC9nPjwvc3ZnPg==" alt="Cursor logo">
+                </div>
+                <p>Cursor Enterprise combines a lot of the best of all worlds. Its biggest advantage is flexibility, because it gives teams access to models from multiple leading providers rather than locking them into one. That matters in a market where the best model today may not be the best model a few months from now.</p>
+                <a class="tool-card-link" href="https://www.youtube.com/watch?v=l30Eb76Tk5s&t=93s" target="_blank" rel="noreferrer">Click here for more info</a>
+              </article>
+            </div>
+            <div class="body">
+              <p>Each of these platforms also gives you access to a family of models, not just one. Some are more capable, some are faster, and some are cheaper. Over time, part of using these tools well is learning which model is right for which kind of job.</p>
+              <p>The bigger point is not that one tool wins forever. <strong>It is that this category of tool is what starts to make a company meaningfully AI-native.</strong> These platforms are increasingly common across leading technical teams because they allow AI to move beyond light assistance and become part of how real work gets done.</p>
+            </div>
+          </section>
+
+          <section class="section-card" id="models">
+            <div class="section-tag">Models and Cost</div>
+            <h2 class="section-title">The economics of intelligence</h2>
+            <div class="body">
+              <p>Once a company moves beyond casual AI use, the economics start to change. You are no longer only paying for software licenses or employee time. <strong>You are beginning to pay for intelligence on demand:</strong> what it costs for a model to read, reason, generate, and execute. <strong>In the same way cloud computing turned compute into a metered resource, AI is turning intelligence into a metered resource.</strong> Over time, managing that cost well will become part of how companies create leverage.</p>
+              <p>That cost is usually measured in tokens. A simple way to think about tokens is that they are the units of text the model reads and writes. Input tokens are what you give the model to work with: your prompt, your instructions, your files, and your context. Output tokens are what it gives back: its answer, its code, its analysis, or its draft. The more context you provide and the more sophisticated the answer needs to be, the more that interaction costs.</p>
+              <p>This matters because different models have different strengths, and they are priced differently. Frontier models are the most capable, but they are also more expensive. Mid-tier models are cheaper and often fast enough for simpler work. <strong>Over time, one of the most important operating skills is learning which model is worth using for which kind of job.</strong></p>
+              <p>Why does that matter? Because it changes how companies think about leverage. In the past, if you wanted more analytical output, more technical execution, or more iteration, you usually needed more people, more consultants, or more time. Now, some of that capability can be bought directly from a model. That does not eliminate the need for people. It changes where their value sits. The human still provides the judgment, domain knowledge, and direction. <strong>The model provides scalable execution at a variable cost.</strong></p>
+            </div>
+            <div class="pricing-table-wrap">
+              <table class="pricing-table">
+                <thead>
+                  <tr>
+                    <th>Company</th>
+                    <th>Tier</th>
+                    <th>Model</th>
+                    <th>Input cost / 1M tokens</th>
+                    <th>Output cost / 1M tokens</th>
+                    <th>Common access path</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>OpenAI</td>
+                    <td>Frontier</td>
+                    <td>GPT-5.4</td>
+                    <td>$2.50</td>
+                    <td>$15.00</td>
+                    <td>Codex, Cursor</td>
+                  </tr>
+                  <tr>
+                    <td>OpenAI</td>
+                    <td>Mid-tier</td>
+                    <td>GPT-5 mini</td>
+                    <td>$0.25</td>
+                    <td>$2.00</td>
+                    <td>Codex, Cursor</td>
+                  </tr>
+                  <tr>
+                    <td>Anthropic</td>
+                    <td>Frontier</td>
+                    <td>Claude Opus 4.6</td>
+                    <td>$5.00</td>
+                    <td>$25.00</td>
+                    <td>Claude Code, Cursor</td>
+                  </tr>
+                  <tr>
+                    <td>Anthropic</td>
+                    <td>Mid-tier</td>
+                    <td>Claude Sonnet 4.6</td>
+                    <td>$3.00</td>
+                    <td>$15.00</td>
+                    <td>Claude Code, Cursor</td>
+                  </tr>
+                  <tr>
+                    <td>Google</td>
+                    <td>Frontier</td>
+                    <td>Gemini 3.1 Pro Preview</td>
+                    <td>$2.00</td>
+                    <td>$12.00</td>
+                    <td>Cursor</td>
+                  </tr>
+                  <tr>
+                    <td>Google</td>
+                    <td>Mid-tier</td>
+                    <td>Gemini 3.1 Flash-Lite Preview</td>
+                    <td>$0.25</td>
+                    <td>$1.50</td>
+                    <td>Cursor</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="body">
+              <p>A simple way to interpret this table is that not every task should use the smartest model. If the work is high-stakes, complex, or technically demanding, paying more for a frontier model can make sense. If the work is lighter, more repetitive, or high-volume, a cheaper model is often the better business decision. <strong>The real leverage comes from matching the cost of intelligence to the value of the work.</strong></p>
+            </div>
+          </section>
+
+          <section class="section-card" id="limits">
+            <div class="section-tag">Working with AI</div>
+            <h2 class="section-title">Shaping intelligence to your workflow</h2>
+            <div class="body">
+              <p><strong>Choosing the tools is only the beginning.</strong> <strong>The real work starts when a team begins learning how to work with them well.</strong> That is where real AI transformation happens. It is not just about having access to powerful tools. It is about understanding how they behave, where they need structure, and how to get the best out of them over time.</p>
+              <p>These ideas can sound more technical than they are. In practice, they become manageable once they are put into real workflows and taught clearly. But if a company is serious about becoming AI-native, this is the level it needs to start thinking at.</p>
+              <p>These tools become much more useful when they are given the right scaffolding. In practice, there are three things that matter most: helping the AI retain context, giving it clear instructions, and shaping it around the way your team actually works.</p>
+            </div>
+            <div class="principles-grid">
+              <div class="principle-card">
+                <div class="principle-label">Principle 01</div>
+                <h3><strong>AI does not naturally remember</strong></h3>
+                <p>One important limitation to understand is that AI is effectively stateless, which simply means it does not naturally carry memory forward the way a person would. If you start a new session, it does not reliably remember the full history of what happened before.</p>
+                <p>That is why teams need simple ways to preserve context over time. One practical approach is to keep a small set of project notes that capture the brief, key decisions, and current status. Some teams use rules to make sure those notes are created and updated consistently. The point is simple: if the context is preserved well, the AI can return to the work and be useful again much faster.</p>
+              </div>
+              <div class="principle-card">
+                <div class="principle-label">Principle 02</div>
+                <h3>Rules and skills create consistency</h3>
+                <p>AI works best when it has structure. Rules are standing instructions that tell the AI how it should behave in a given environment. Skills are reusable ways of doing specific kinds of work.</p>
+                <p>A rule might tell the AI how your team wants a presentation formatted. A skill might walk the AI through how your team handles a recurring accounting workflow. Together, rules and skills make the output more reliable, more repeatable, and more aligned with how the organization already works.</p>
+              </div>
+              <div class="principle-card">
+                <div class="principle-label">Principle 03</div>
+                <h3><strong>The goal is for AI to converge to you</strong></h3>
+                <p>A big part of working with AI well is making sure the tool adapts to the person, not the other way around. Shared rules are important, but personal rules and skills matter too because different people think differently, write differently, and solve problems differently.</p>
+                <p><strong>The goal is for AI to converge to the way your people work, so that it becomes more useful, more natural, and more effective over time.</strong></p>
+              </div>
+            </div>
+            <div class="note-box">
+              <div class="note-label">What A Custom Agent Means</div>
+              <p>When people talk about a custom agent, they are often not talking about a completely different kind of AI. In many cases, they mean a capable model shaped around a specific workflow through the right rules, skills, memory, and access to the right tools. That is why this should not live only with an outside consultant. If your organization wants real flexibility, your people need to understand how this works too, so they can keep improving these systems as they learn.</p>
+            </div>
+            <div class="body">
+              <p><strong>That is the operating mindset that turns AI from an interesting tool into a real capability.</strong></p>
+            </div>
+          </section>
+
+          <section class="section-card" id="security">
+            <div class="section-tag">Security and Governance</div>
+            <h2 class="section-title">Designing the architecture of trust</h2>
+            <div class="body">
+              <p>For most executives, security is one of the first objections to AI adoption, and rightly so. If a company is going to bring AI into its workflows, it needs to understand what data is being exposed, where it is going, who controls it, and what protections exist around it. That concern is legitimate. But in many cases, the mental model people start with is too simplistic.</p>
+              <p>A common fear is that using AI means dumping all of your data into a model and losing control of it. That is not how a well-designed system has to work. In practice, there are multiple layers of protection, and much of the risk depends on how the workflow is designed, what access is granted, and what information is actually being sent to the model.</p>
+              <p>The first layer is the vendor relationship itself. Many enterprise AI products offer terms such as zero-retention or commitments not to use customer data for training. That matters, because it changes the baseline risk. But that is only the beginning. The more important layer is operational: how your own team structures access, what the AI is allowed to see, and what kinds of data are kept out of the model entirely.</p>
+              <p>For example, connecting AI to a database does not mean the model now possesses all of your data. It means the model can help interact with that system in controlled ways. <strong>The model only reads and does what it is instructed and permitted to do.</strong> The practical benefit is that someone can ask for information in natural language, and the AI can help turn that request into a query or workflow. That is very different from handing the model the entire database. The same principle applies to spreadsheets, financial files, and internal documents. AI can help build the process without ingesting the crown jewels.</p>
+              <p>There are also practical ways to reduce risk further. Teams can create rules that prohibit the AI from reading certain categories of information. They can work from schema descriptions, summary statistics, or mock datasets instead of raw records. They can require human review before any output is used. And they can design workflows so the model is helping with reasoning, code generation, and process design while the actual source data stays under tighter control.</p>
+              <p><strong>That is the key point: security and governance are not solved by saying yes or no to AI. They are solved by designing the right operating environment around it.</strong> <strong>The goal is not to pour sensitive information into a chatbot.</strong> The goal is to create a controlled system where AI can help your people move faster without exposing data carelessly.</p>
+              <p>Companies that do this well usually think in layers. The first layer is vendor protections. The second is access control. The third is workflow design. The fourth is internal rules, review, and oversight. Once you start thinking this way, the conversation becomes much more practical. It is no longer “Is AI safe?” It becomes <strong>“How do we use AI safely for the work we actually want to do?”</strong></p>
+              <p>That is a much better question, because it leads to something actionable. The real challenge is not whether AI can be used securely. <strong>It is whether the organization is willing to put the right governance, guardrails, and operating discipline around it.</strong></p>
+            </div>
+          </section>
+
+          <section class="section-card" id="implementation">
+            <div class="section-tag">Implementation Ideas</div>
+            <h2 class="section-title">Start with a pilot</h2>
+            <div class="body">
+              <p>The core implementation idea is not to overengineer the decision before anyone has touched the tools in a real workflow. The better path is usually to start with a limited pilot, use that period to teach people how to work with the tools, and let the organization learn from actual use instead of theory.</p>
+              <p>A lot of enterprise AI vendors will support this kind of rollout through a proof-of-concept period. That can mean temporary enterprise access, onboarding support, workshops, and structured time to test the tools in a real environment. That is a practical place to start because it lowers the risk of making a large commitment before the company knows how the tools fit its workflows.</p>
+              <p>But a pilot only works if it is guided well. People need to see how these tools apply to their actual work, not just broad demonstrations. That means using workshops and hands-on sessions tied to real use cases from finance, accounting, asset management, acquisitions, and other functions inside the business. The point is not to show what AI can do in general. The point is to show what it can do for the work your team already owns.</p>
+              <p>It also helps to identify internal champions early. In most organizations, adoption does not spread because leadership announces a new tool. <strong>It spreads because a few credible people learn it well, see real value in it, and start showing others what is possible.</strong> Those people become the bridge between the technology and the rest of the organization.</p>
+              <p>That is why successful implementation usually needs both internal champions and someone who knows how to guide the process. Whether that person is internal or external, the role is the same: help the organization understand the tools, teach the philosophy of working with AI, connect the tools to real workflows, and make the rollout practical instead of abstract.</p>
+              <p><strong>The implementation advice is simple: do not get stuck in analysis paralysis.</strong> <strong>Start with a focused pilot.</strong> Use the vendor support that is available. Pair that with workshops tied to real workflows. Identify the people inside the organization who can carry the change forward. Then use what you learn from that pilot to decide how broadly and how quickly to roll it out.</p>
+              <p>For many companies, this is also where external help can be valuable. <strong>The right consultant is not just there to recommend tools.</strong> They help the organization think clearly about the rollout, connect the technology to real workflows, teach people how to use it well, and support the broader company-wide transformation that follows. <strong>That kind of guidance can make the difference between a pilot that creates real momentum and one that never moves beyond experimentation.</strong></p>
+            </div>
+          </section>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const scroller = document.getElementById('content-area');
+    const navItems = Array.from(document.querySelectorAll('.nav-item'));
+    const sections = navItems.map(item => document.querySelector(item.getAttribute('href'))).filter(Boolean);
+
+    function setActive() {
+      let current = sections[0];
+      sections.forEach(section => {
+        const rect = section.getBoundingClientRect();
+        if (rect.top <= 170) current = section;
+      });
+      navItems.forEach(item => {
+        item.classList.toggle('active', item.getAttribute('href') === `#${current.id}`);
+      });
+    }
+
+    navItems.forEach(item => {
+      item.addEventListener('click', event => {
+        event.preventDefault();
+        const target = document.querySelector(item.getAttribute('href'));
+        if (!target) return;
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    scroller.addEventListener('scroll', setActive, { passive: true });
+    window.addEventListener('load', setActive);
+  </script>
+</body>
+</html>
