@@ -24,7 +24,7 @@ This guide is built around a few core ideas:
 
 ## What's Inside
 
-- [`Standalone briefing HTML`](Fayed%20Consulting%20-%20Becoming%20an%20AI%20Native%20Company.html) - the full standalone briefing
+- [`Standalone briefing HTML`](fayed_consulting_becoming_an_ai_native_company.html) - the full standalone briefing
 - `README.md` - a shorter guide to what the repo is about and how to use it
 
 ## How To Use It
