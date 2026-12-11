@@ -27,7 +27,7 @@
   --line: rgba(0, 72, 121, 0.12);
   --shadow: 0 28px 60px -28px rgba(0, 58, 110, 0.3), 0 2px 8px rgba(0, 58, 110, 0.06);
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --rail: 84px;
+  --rail: 0px;
   --vh: 100vh;
   --fit: 1;
 }
@@ -57,13 +57,11 @@ svg use { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: r
 /* Each page is exactly one viewport tall; the deck moves a whole page at a time.
    A scrub page (data-scrub) is taller, (last stop + 1) viewports set by the engine, and its
    stage pins while the scroll plays its choreography stop by stop.
-   Every page is authored on a 1920x1080 frame, scaled to fit the space beside the rail. */
+   Every page is authored on a 1920x1080 frame, scaled to fit the window. */
 main { margin-left: var(--rail); }
 .page { position: relative; height: var(--vh); }
 .stage { position: relative; height: var(--vh); overflow: hidden; }
 .page[data-scrub] .stage { position: sticky; top: 0; }
-/* The rail scrolls its own list; reaching its end must not scroll the deck. */
-.rail { overscroll-behavior: contain; }
 .stage > .frame,
 .chrome__frame {
   position: absolute;
@@ -86,7 +84,7 @@ main { margin-left: var(--rail); }
 .on-rise { opacity: 0; transform: translateY(28px); transition: opacity 700ms var(--ease), transform 700ms var(--ease); }
 .on-rise.is-on { opacity: 1; transform: none; }
 
-/* Snapshots in the rail freeze everything at its finished state. */
+/* Snapshots in the slide picker freeze everything at its finished state. */
 .thumb *, .thumb *::before, .thumb *::after { transition: none !important; animation: none !important; }
 /* While the engine puts every page into its finished state at load, nothing transitions. */
 .is-settling *, .is-settling *::before, .is-settling *::after { transition: none !important; }
@@ -150,77 +148,101 @@ main { margin-left: var(--rail); }
   transform: scaleX(var(--progress, 0));
 }
 
-/* ================================================================= rail == */
-/* A slim column of live snapshots, one per page, the current one outlined in blue.
-   At rest it is compact; hovering it opens it over the page, snapshots growing and titles fading in. */
-.rail {
-  --open: 420ms;
+/* =============================================================== slides == */
+/* Hidden until asked for. The button at the top right opens a panel of live snapshots, one per
+   page, the current one outlined in blue. Picking one goes there; the panel stays open until closed. */
+.pages-btn {
   position: fixed;
-  z-index: 30;
-  left: 0;
+  z-index: 31;
+  top: 22px;
+  right: 24px;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--heritage);
+  box-shadow: 0 10px 24px -14px rgba(0, 58, 110, 0.45);
+  cursor: pointer;
+  transition: background 200ms var(--ease), color 200ms var(--ease), transform 200ms var(--ease), opacity 250ms var(--ease);
+}
+.pages-btn:hover { background: var(--heritage); color: #fff; transform: scale(1.06); }
+.pages-btn svg { width: 22px; height: 22px; }
+.pages-btn svg use { stroke-width: 2; }
+.pages-open .pages-btn { opacity: 0; pointer-events: none; visibility: hidden; }
+.rail {
+  position: fixed;
+  z-index: 32;
   top: 0;
+  right: 0;
   bottom: 0;
-  width: var(--rail);
+  width: min(340px, 86vw);
   box-sizing: border-box;
   overflow-x: hidden;
   overflow-y: auto;
-  scrollbar-width: none;
-  padding: 20px 0 28px;
-  background: rgba(255, 255, 255, 0.8);
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 0 0 32px;
+  background: rgba(255, 255, 255, 0.96);
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
-  border-right: 1px solid var(--line);
-  /* Closing waits a beat, so brushing past the edge doesn't snap it shut. */
-  transition: width var(--open) var(--ease) 160ms, box-shadow var(--open) var(--ease) 160ms, background var(--open) var(--ease) 160ms;
+  border-left: 1px solid var(--line);
+  box-shadow: -24px 0 60px -28px rgba(0, 58, 110, 0.45);
+  transform: translateX(105%);
+  transition: transform 420ms var(--ease);
 }
-.rail:hover,
-.rail:focus-within {
-  width: 160px;
-  background: rgba(255, 255, 255, 0.94);
-  box-shadow: 24px 0 60px -28px rgba(0, 58, 110, 0.4);
-  transition-delay: 40ms;
+.pages-open .rail { transform: none; }
+.rail__head {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  justify-content: flex-end;
+  padding: 22px 24px 14px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 70%, rgba(255, 255, 255, 0));
 }
-.rail::-webkit-scrollbar { display: none; }
-.rail ol { display: block; }
-/* A short rule between snapshots. */
-.rail li + li::before {
-  content: "";
+.rail__close {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--sky);
+  color: var(--heritage);
+  cursor: pointer;
+  transition: background 200ms var(--ease), color 200ms var(--ease), transform 300ms var(--ease);
+}
+.rail__close:hover { background: var(--heritage); color: #fff; transform: rotate(90deg); }
+.rail__close svg { width: 18px; height: 18px; }
+.rail__close svg use { stroke-width: 2.2; }
+.rail > ol { display: block; padding: 0 30px; }
+.rail > ol > li + li { margin-top: 22px; }
+.rail button.rail__go {
   display: block;
-  width: 24px;
-  height: 2px;
-  margin: 10px auto;
-  border-radius: 1px;
-  background: rgba(0, 72, 121, 0.16);
-  transition: width var(--open) var(--ease) 160ms, margin var(--open) var(--ease) 160ms;
-}
-.rail button {
-  display: block;
-  width: 124px;
-  margin-left: calc((100% - 124px) / 2);
+  width: 100%;
   padding: 0;
   border: 0;
   background: none;
   font: inherit;
-  text-align: center;
+  text-align: left;
   cursor: pointer;
 }
 .thumb {
   position: relative;
   display: block;
-  width: 60px;
-  height: 33.75px;
-  margin: 0 auto;
+  width: 280px;
+  height: 157.5px;
   overflow: hidden;
-  border-radius: 6px;
+  border-radius: 10px;
   background:
     linear-gradient(180deg, rgba(204, 228, 249, 0.95) 0%, rgba(240, 247, 254, 0.5) 34%, #fff 55%);
   box-shadow: 0 0 0 1px var(--line);
-  transition:
-    width var(--open) var(--ease) 160ms,
-    height var(--open) var(--ease) 160ms,
-    border-radius var(--open) var(--ease) 160ms,
-    box-shadow 300ms var(--ease),
-    transform 300ms var(--ease);
+  transition: box-shadow 300ms var(--ease), transform 300ms var(--ease);
 }
 .thumb > .frame {
   position: absolute;
@@ -228,40 +250,26 @@ main { margin-left: var(--rail); }
   top: 0;
   width: 1920px;
   height: 1080px;
-  transform: scale(0.03125);
+  transform: scale(0.145833);
   transform-origin: 0 0;
   pointer-events: none;
-  transition: transform var(--open) var(--ease) 160ms;
 }
 .rail__title {
-  display: block;
-  max-height: 0;
-  margin-top: 0;
-  overflow: hidden;
-  opacity: 0;
-  font-size: 11.5px;
-  line-height: 1.25;
+  display: flex;
+  gap: 10px;
+  margin-top: 9px;
+  font-size: 14px;
+  line-height: 1.3;
   color: var(--ink-soft);
-  transition:
-    max-height var(--open) var(--ease) 160ms,
-    margin var(--open) var(--ease) 160ms,
-    opacity 200ms var(--ease) 120ms,
-    color 300ms var(--ease);
+  transition: color 300ms var(--ease);
 }
-.rail:is(:hover, :focus-within) li + li::before { width: 40px; margin: 14px auto; transition-delay: 40ms; }
-.rail:is(:hover, :focus-within) .thumb { width: 124px; height: 69.75px; border-radius: 8px; transition-delay: 40ms, 40ms, 40ms, 0ms, 0ms; }
-.rail:is(:hover, :focus-within) .thumb > .frame { transform: scale(0.064583); transition-delay: 40ms; }
-.rail:is(:hover, :focus-within) .rail__title { max-height: 32px; margin-top: 7px; opacity: 1; transition-delay: 40ms, 40ms, 220ms, 0ms; }
-.rail button:hover .thumb { box-shadow: 0 0 0 1.5px rgba(61, 155, 232, 0.6); transform: translateY(-1px); }
-.rail button:hover .rail__title { color: var(--navy); }
-.rail .is-here .thumb { box-shadow: 0 0 0 2px var(--blue), 0 8px 18px -10px rgba(13, 110, 177, 0.55); }
+.rail__num { flex: none; width: 20px; font-variant-numeric: tabular-nums; opacity: 0.7; }
+.rail button.rail__go:hover .thumb { box-shadow: 0 0 0 2px rgba(61, 155, 232, 0.6); transform: translateY(-2px); }
+.rail button.rail__go:hover .rail__title { color: var(--navy); }
+.rail .is-here .thumb { box-shadow: 0 0 0 3px var(--blue), 0 10px 22px -12px rgba(13, 110, 177, 0.6); }
 .rail .is-here .rail__title { color: var(--navy); font-weight: 700; }
-.rail button:focus-visible { outline: none; }
-.rail button:focus-visible .thumb { box-shadow: 0 0 0 3px var(--heritage); }
-
-@media (max-width: 899px) {
-  .rail { display: none; }
-}
+.rail button.rail__go:focus-visible { outline: none; }
+.rail button.rail__go:focus-visible .thumb { box-shadow: 0 0 0 3px var(--heritage); }
 
 /* ================================================================= type == */
 .head { position: absolute; left: 160px; top: 184px; max-width: 1180px; }
@@ -963,17 +971,259 @@ main { margin-left: var(--rail); }
 .mind-arrow { display: grid; place-items: center; color: var(--blue); }
 .mind-arrow svg { width: 44px; height: 44px; }
 .mind-arrow svg use { stroke-width: 2.4; }
-/* ============================================================ the four steps == */
-/* Four equal cards. The coloured top holds the number and the step; below it, the three
-   questions a leader asks at that step. The colour deepens from step 1 to step 4. */
-.steps { position: absolute; left: 160px; right: 160px; top: 400px; display: grid; grid-template-columns: repeat(4, 1fr); column-gap: 28px; }
-.steps-card { overflow: hidden; }
-.steps-top { display: flex; align-items: center; gap: 22px; box-sizing: border-box; height: 150px; padding: 0 28px; color: #fff; background: var(--tone); }
-.steps-num { flex: none; font-size: 104px; font-weight: 700; line-height: 1; letter-spacing: -0.03em; }
-.steps-title { margin: 0; font-size: 32px; line-height: 1.12; font-weight: 700; letter-spacing: -0.01em; color: #fff; }
-.steps-qs { padding: 8px 30px 12px; }
-.steps-qs p { display: flex; align-items: center; min-height: 112px; font-size: 29px; line-height: 1.28; color: var(--navy); text-wrap: balance; }
-.steps-qs p + p { border-top: 1px solid var(--line); }
+/* ====================================================== step 1 · the tools == */
+/* Two platforms side by side, each with its maker's logo, what is in its family, and the
+   one advantage that sets it apart. */
+.opts { position: absolute; left: 160px; right: 160px; top: 344px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+.opt { position: relative; box-sizing: border-box; padding: 34px 40px 34px; display: flex; flex-direction: column; }
+.opt__brand { display: flex; align-items: center; gap: 16px; height: 60px; }
+.opt__claude { height: 52px; width: auto; color: #141413; }
+.opt__grok { height: 50px; width: auto; color: #000; }
+.opt__name { font-size: 46px; font-weight: 700; letter-spacing: -0.02em; color: #000; }
+.opt__by { position: absolute; top: 20px; right: 22px; display: flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; background: var(--sky); font-size: 16px; font-weight: 600; color: var(--ink-soft); white-space: nowrap; }
+.opt__maker { height: 11px; width: auto; color: #141413; }
+.opt__maker--spacex { height: 13px; margin-bottom: 3px; color: #000; }
+.opt h3 { margin-top: 22px; font-size: 38px; line-height: 1.1; color: var(--navy); }
+/* What each platform runs on: one tile on the left, four on the right. Every model sits in
+   the same white tile under its maker's own logo, so the row reads as one set. */
+.opt__runs { margin-top: 22px; box-sizing: border-box; height: 126px; padding: 0 24px; display: flex; align-items: center; gap: 18px; border-radius: 22px; background: var(--sky); }
+.opt__runs small { flex: none; width: 76px; font-size: 17px; font-weight: 700; line-height: 1.25; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+.mtile { flex: none; width: 92px; display: grid; justify-items: center; gap: 7px; }
+.mtile i { display: grid; place-items: center; width: 66px; height: 66px; border-radius: 18px; background: #fff; box-shadow: 0 8px 18px -10px rgba(0, 58, 110, 0.45), 0 0 0 1px var(--line); }
+.mtile i svg, .mtile i img { display: block; width: 38px; height: 38px; }
+.mtile b { font-size: 19px; line-height: 1; color: var(--navy); }
+.opt__runs em { margin-left: 4px; font-style: normal; font-size: 21px; font-weight: 600; line-height: 1.3; color: var(--ink-soft); }
+.opt__rows { margin-top: 24px; display: grid; gap: 14px; }
+.opt__rows li { display: grid; grid-template-columns: 180px 1fr; gap: 18px; align-items: baseline; font-size: 25px; line-height: 1.3; color: var(--ink-soft); }
+.opt__rows b { color: var(--heritage); }
+.opt__adv { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--line); font-size: 24px; line-height: 1.36; color: var(--navy); }
+.opt__adv strong { color: var(--accent); }
+.page.is-current .opt { animation: five-rise 800ms var(--ease) calc(150ms + var(--i) * 160ms) both; }
+
+/* Why the contract matters, as one picture: your company on the left, the AI company on the
+   right, and two routes between them, each carrying files out. The difference is at the AI
+   company: on a personal plan a copy lands on a pile and stays; on an enterprise contract
+   or trial the file goes in the trash and a check takes its place. */
+.ent { position: absolute; left: 160px; top: 414px; width: 1600px; height: 554px; }
+.ent-co { position: absolute; left: 0; top: 0; box-sizing: border-box; width: 330px; height: 554px; padding: 26px 30px 0; }
+.ent-co h3, .ent-ai h3 { font-size: 34px; color: var(--navy); }
+.ent-co p { margin-top: 8px; font-size: 22px; line-height: 1.3; color: var(--ink-soft); }
+.ent-co ul { margin-top: 28px; display: grid; gap: 18px; }
+.ent-co .ent-more { margin-top: 18px; padding-left: 16px; font-size: 22px; font-weight: 600; }
+.ent-co li { display: flex; align-items: center; gap: 14px; padding: 18px 16px; border-radius: 16px; background: var(--sky); font-size: 24px; font-weight: 600; color: var(--navy); }
+.ent-co li svg { width: 28px; height: 28px; flex: none; color: var(--accent); }
+.ent-ai { position: absolute; right: 0; top: 0; box-sizing: border-box; width: 470px; height: 554px; padding: 22px 28px 0; }
+.ent-ai__top { display: flex; align-items: center; gap: 12px; height: 52px; }
+.ent-ai__top h3 { margin-right: auto; }
+.ent-ai__top i { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 15px; background: #fff; box-shadow: 0 8px 18px -10px rgba(0, 58, 110, 0.45), 0 0 0 1px var(--line); }
+.ent-ai__top i svg { width: 30px; height: 30px; }
+.ent-zone { position: relative; box-sizing: border-box; margin-top: 16px; height: 184px; padding: 16px 22px 0 124px; border-radius: 22px; font-size: 24px; line-height: 1.32; color: var(--navy); }
+.ent-zone strong { display: block; margin-bottom: 4px; font-size: 27px; }
+.ent-zone--kept { background: #fdeeea; box-shadow: inset 0 0 0 2px #f3b4a5; }
+.ent-zone--kept strong { color: #b8452f; }
+.ent-zone--none { margin-top: 20px; height: 230px; background: var(--sky); box-shadow: inset 0 0 0 2px rgba(61, 155, 232, 0.55); }
+.ent-zone--none strong { color: var(--heritage); }
+/* The name for it, so a reader knows what to ask for. */
+.ent-zdr { position: absolute; left: 20px; right: 20px; bottom: 18px; display: flex; align-items: center; justify-content: center; gap: 10px; height: 50px; border-radius: 14px; background: var(--heritage); font-size: 23px; font-weight: 700; color: #fff; }
+.ent-zdr svg { width: 24px; height: 24px; flex: none; color: #9fd0f7; }
+/* The pile of kept files, and the empty shelf. */
+.ent-pile { position: absolute; left: 20px; top: 12px; width: 92px; height: 150px; }
+.ent-pile i { position: absolute; left: 20px; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 14px; background: #fff; color: #c9523a; box-shadow: 0 6px 14px -8px rgba(184, 69, 47, 0.6), 0 0 0 1.5px #f3b4a5; }
+.ent-pile i svg { width: 28px; height: 28px; }
+.ent-pile i:nth-child(1) { top: 86px; transform: rotate(-8deg); }
+.ent-pile i:nth-child(2) { top: 62px; left: 28px; transform: rotate(7deg); }
+.ent-pile i:nth-child(3) { top: 36px; left: 14px; transform: rotate(-4deg); }
+.ent-pile i:nth-child(4) { top: 8px; left: 24px; transform: rotate(9deg); }
+.ent-shelf { position: absolute; left: 30px; top: 26px; display: grid; place-items: center; width: 70px; height: 70px; border-radius: 18px; border: 2.5px dashed var(--blue); color: var(--accent); }
+.ent-shelf svg { width: 34px; height: 34px; }
+.ent-shelf svg use { stroke-width: 2.6; }
+.ent-shelf i { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; }
+.ent-shelf i svg use { stroke-width: 1.8; }
+.page.is-current .ent-pile i:nth-child(4) { animation: ent-keep 3.6s ease-out infinite; }
+.page.is-current .ent-shelf .ent-f { animation: ent-file 3.6s ease-in-out infinite; }
+.page.is-current .ent-shelf .ent-t { animation: ent-trash 3.6s ease-in-out infinite; }
+.page.is-current .ent-shelf > svg { animation: ent-clear 3.6s ease-in-out infinite; }
+@keyframes ent-keep { from { opacity: 0; transform: translate(-46px, -8px) rotate(9deg); } 30%, to { opacity: 1; transform: rotate(9deg); } }
+@keyframes ent-file { from { opacity: 0; transform: translateX(-30px); } 10%, 28% { opacity: 1; transform: none; } 36%, to { opacity: 0; transform: none; } }
+@keyframes ent-trash { from, 30% { opacity: 0; } 38%, 58% { opacity: 1; } 66%, to { opacity: 0; } }
+@keyframes ent-clear { from, 62% { opacity: 0; } 72%, to { opacity: 1; } }
+/* The two routes. */
+.ent-roads { position: absolute; left: 330px; top: 0; width: 800px; height: 554px; overflow: visible; }
+.ent-roads .open { fill: none; stroke: #e97156; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 2 13; }
+.ent-roads .open-tip { fill: none; stroke: #e97156; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.ent-roads .tunnel { fill: var(--sky); stroke: var(--blue); stroke-width: 3; }
+.ent-roads .ent-lane { fill: none; stroke: rgba(13, 110, 177, 0.45); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.ent-tag { position: absolute; display: flex; align-items: center; gap: 10px; padding: 9px 20px; border-radius: 999px; font-size: 23px; font-weight: 700; white-space: nowrap; transform: translateX(-50%); }
+.ent-tag svg { width: 24px; height: 24px; flex: none; }
+.ent-tag--open { left: 730px; top: 76px; background: #fff; color: #b8452f; box-shadow: 0 0 0 2px #f3b4a5; }
+.ent-tag--safe { left: 730px; top: 332px; background: var(--heritage); color: #fff; box-shadow: 0 10px 22px -12px rgba(0, 58, 110, 0.7); }
+/* Files and answers on the move: each steps one place along, the first fading in, the last out. */
+.ent-run i { position: absolute; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 13px; background: #fff; }
+.ent-run i svg { width: 26px; height: 26px; }
+.ent-run--open i { top: 159px; color: #c9523a; box-shadow: 0 6px 14px -8px rgba(184, 69, 47, 0.6), 0 0 0 1.5px #f3b4a5; }
+.ent-run--out i { top: 386px; color: var(--accent); box-shadow: 0 6px 14px -8px rgba(0, 58, 110, 0.5), 0 0 0 1.5px rgba(61, 155, 232, 0.55); }
+.page.is-current .ent-run i { animation: ent-step 3.6s linear infinite; }
+.page.is-current .ent-run i:first-child { animation-name: ent-step-in; }
+.page.is-current .ent-run i:last-child { animation-name: ent-step-out; }
+@keyframes ent-step { to { transform: translateX(var(--dx)); } }
+@keyframes ent-step-in { from { opacity: 0; } 30% { opacity: 1; } to { transform: translateX(var(--dx)); } }
+@keyframes ent-step-out { 70% { opacity: 1; } to { opacity: 0; transform: translateX(var(--dx)); } }
+.page.is-current .ent-co, .page.is-current .ent-ai { animation: five-rise 800ms var(--ease) 150ms both; }
+.page.is-current .ent-ai { animation-delay: 300ms; }
+
+/* ============================================= step 2 · security and governance == */
+/* Your AI work on one road, every arrow pointing the same way,
+   a guardrail on each side, the top one held up by five protections, each with a plain
+   sentence saying what it means. Shown complete. */
+.grail { position: absolute; left: 160px; top: 400px; width: 1600px; height: 560px; }
+.grail__posts { position: absolute; left: 0; right: 0; top: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 22px; }
+.grail__posts li { display: flex; flex-direction: column; align-items: center; }
+/* Five road signs standing along the road: a white plate with a blue keyline, the way a
+   highway sign is made, everything centred, on two steel legs that come down onto the rail. */
+.grail__sign { position: relative; align-self: stretch; box-sizing: border-box; height: 264px; padding: 26px 24px 0; border-radius: 22px; background: #fff; box-shadow: 0 28px 46px -26px rgba(0, 58, 110, 0.55), 0 0 0 1px var(--line); text-align: center; }
+.grail__sign::before { content: ""; position: absolute; inset: 8px; border: 2px solid rgba(61, 155, 232, 0.5); border-radius: 15px; pointer-events: none; }
+.grail__sign .icon { width: 54px; height: 54px; background: linear-gradient(135deg, var(--heritage), var(--blue) 75%, #6cc4f5); color: #fff; box-shadow: 0 12px 22px -12px rgba(13, 110, 177, 0.7); }
+.grail__sign .icon svg { width: 28px; height: 28px; }
+.grail__sign b { display: flex; align-items: center; justify-content: center; height: 2.4em; margin-top: 12px; font-size: 24px; line-height: 1.2; color: var(--navy); text-wrap: balance; }
+.grail__sign p { margin-top: 8px; font-size: 21px; line-height: 1.32; color: var(--ink-soft); text-wrap: balance; }
+/* The two legs, from each sign down to the rail. */
+.grail__posts li::after { content: ""; width: 56%; height: 26px; background: linear-gradient(90deg, #2f6696, #cfe3f5 45%, #5f8fb8) left / 13px 100% no-repeat, linear-gradient(90deg, #2f6696, #cfe3f5 45%, #5f8fb8) right / 13px 100% no-repeat; }
+.grail__rail { position: absolute; left: 0; width: 1600px; height: 34px; overflow: visible; filter: drop-shadow(0 10px 14px rgba(0, 58, 110, 0.25)); }
+.grail__rail--top { top: 290px; }
+.grail__rail--bottom { top: 526px; }
+.grail__way { position: absolute; left: 0; right: 0; top: 336px; height: 178px; overflow: hidden; border-radius: 26px; background: linear-gradient(180deg, #2b5378, #0a2540); box-shadow: 0 40px 70px -36px rgba(0, 58, 110, 0.6); }
+.grail__way::before, .grail__way::after { content: ""; position: absolute; left: 0; right: 0; height: 3px; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.45) 0 34px, transparent 34px 70px); }
+.grail__way::before { top: 59px; }
+.grail__way::after { top: 118px; }
+.grail__arrows { position: absolute; inset: 0; color: #fff; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12%, #000 92%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 12%, #000 92%, transparent 100%); }
+.grail__arrows span { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; }
+.grail__arrows svg { display: block; width: 100%; height: 100%; }
+.grail__arrows use { stroke-width: 2.6; }
+.grail__tag { position: absolute; left: 22px; top: 50%; transform: translateY(-50%); padding: 6px 14px; border-radius: 999px; background: #fff; color: var(--heritage); font-size: 17px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+/* A slow glint along the top rail; the posts rise in turn when the page arrives. */
+.page.is-current .grail__glint { animation: grail-glint 6s var(--ease) 1.2s infinite; }
+@keyframes grail-glint { from { transform: translateX(0); } 40%, to { transform: translateX(1900px); } }
+.page.is-current .grail__posts li { animation: five-rise 700ms var(--ease) calc(200ms + var(--i) * 140ms) both; }
+
+/* ================================================ step 3 · learn to work with AI == */
+/* Make AI work your way: onboarding, the way you would a new hire. Seven figures in a row.
+   The first is grey, AI on day one. Each thing you teach it fills the next figure with more
+   blue, until the last one is all blue. The technical names are only small tags. */
+.mold-defs { position: absolute; width: 0; height: 0; }
+.mold { position: absolute; left: 160px; top: 424px; width: 1600px; display: grid; grid-template-columns: repeat(7, 1fr); }
+.mold-col { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.mold-fig { display: block; width: 150px; height: 197px; filter: drop-shadow(0 18px 20px rgba(0, 58, 110, 0.22)); }
+.mold-fill { transform-box: fill-box; transform-origin: 50% 100%; }
+.mold-tag { margin-top: 84px; padding: 7px 16px; border-radius: 999px; background: var(--heritage); font-size: 20px; font-weight: 700; color: #fff; white-space: nowrap; }
+.mold-col--start .mold-tag { background: #e6ecf2; color: var(--ink-soft); }
+.mold-col p { max-width: 204px; margin-top: 12px; font-size: 22px; line-height: 1.28; color: var(--navy); text-wrap: balance; }
+/* The bar under the figures: from generic to yours. */
+.mold-track { position: absolute; left: 160px; top: 652px; width: 1600px; height: 44px; display: flex; align-items: center; gap: 18px; font-size: 20px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
+.mold-track span:last-child { color: var(--accent); }
+.mold-track i { flex: 1; height: 12px; border-radius: 6px; background: linear-gradient(90deg, #d3dde8, #3d9be8 55%, #004879); }
+.mold-line { position: absolute; left: 160px; right: 160px; top: 912px; text-align: center; font-size: 38px; font-weight: 700; letter-spacing: -0.01em; color: var(--navy); }
+.page.is-current .mold-fill { animation: mold-rise 900ms var(--ease) calc(300ms + var(--i) * 170ms) both; }
+@keyframes mold-rise { from { transform: scaleY(0); } }
+.page.is-current .mold-col p, .page.is-current .mold-tag { animation: five-rise 700ms var(--ease) calc(300ms + var(--i) * 170ms) both; }
+
+/* How AI is priced: two boxes. Left, one job: a
+   report goes in as a stream of tokens and a summary comes out as another, with what input
+   and output mean and the total billed. Right, the price list by model size.
+   One line across the bottom says why it matters. */
+.tk { position: absolute; left: 160px; top: 430px; width: 1600px; height: 400px; display: grid; grid-template-columns: 1fr 520px; column-gap: 30px; }
+.tk-box { position: relative; box-sizing: border-box; padding: 30px 32px 0; }
+.tk-box > small { display: block; font-size: 18px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
+/* The job: a report in, a summary out, and the tokens in between shown as word pieces. */
+.tk-title { margin: -2px 0 0; font-size: 23px; line-height: 1.2; white-space: nowrap; color: var(--navy); }
+.tk-title span { color: var(--accent); }
+.tk-job { position: relative; box-sizing: border-box; padding: 28px 30px 0; background: linear-gradient(165deg, #ffffff 0%, #eef6fd 50%, #d9eafa 100%); }
+.tk-doc { position: absolute; top: 93px; box-sizing: border-box; width: 184px; height: 104px; display: grid; place-items: center; align-content: center; gap: 6px; border-radius: 18px; background: #fff; box-shadow: 0 14px 24px -16px rgba(0, 58, 110, 0.5), 0 0 0 1px var(--line); text-align: center; }
+.tk-doc--in { left: 30px; }
+.tk-doc--out { right: 30px; }
+.tk-doc svg { width: 30px; height: 30px; color: var(--accent); }
+.tk-doc b { font-size: 22px; line-height: 1.1; color: var(--navy); }
+.tk-ai { position: absolute; left: 50%; top: 91px; width: 108px; height: 108px; margin-left: -54px; display: grid; place-items: center; border-radius: 50%; background: linear-gradient(135deg, var(--heritage), var(--blue)); box-shadow: 0 0 0 9px rgba(61, 155, 232, 0.16), 0 0 0 19px rgba(61, 155, 232, 0.07), 0 18px 28px -14px rgba(0, 58, 110, 0.6); color: #fff; }
+.tk-ai b { font-size: 38px; letter-spacing: 0.02em; }
+.tk-stream { position: absolute; top: 126px; width: 222px; height: 38px; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); }
+.tk-stream--in { left: 226px; }
+.tk-stream--out { right: 226px; }
+.tk-stream span { position: absolute; top: 0; right: 0; display: flex; }
+.tk-stream b { flex: none; margin-right: 8px; padding: 7px 10px 9px; border-radius: 9px; font-size: 20px; line-height: 1; color: var(--navy); }
+.tk-stream b.a { background: #cfe5f9; }
+.tk-stream b.b { background: #a3cff5; }
+.tk-stream b.c { background: #79b8ee; }
+.page.is-current .tk-stream span { animation: tk-march 11s linear infinite; }
+@keyframes tk-march { from { transform: translateX(0); } to { transform: translateX(50%); } }
+.tk-n { position: absolute; top: 219px; width: 430px; font-size: 21px; line-height: 1.3; color: var(--ink-soft); }
+.tk-n b { display: flex; align-items: baseline; gap: 10px; margin-bottom: 2px; font-size: 27px; color: var(--navy); }
+.tk-n i { padding: 4px 10px; border-radius: 8px; font-style: normal; font-size: 16px; letter-spacing: 0.1em; transform: translateY(-3px); }
+.tk-n--in { left: 30px; }
+.tk-n--in i { background: var(--sky-2); color: var(--heritage); }
+.tk-n--out { right: 30px; text-align: right; }
+.tk-n--out b { justify-content: flex-end; }
+.tk-n--out i { background: var(--heritage); color: #fff; }
+/* The two closing statements sit on one baseline, in one size. */
+.tk-total { position: absolute; left: 30px; right: 30px; bottom: 24px; padding-top: 18px; border-top: 1px solid rgba(0, 72, 121, 0.18); display: flex; align-items: baseline; justify-content: space-between; font-size: 23px; line-height: 34px; color: var(--navy); }
+.tk-total em { font-style: normal; }
+.tk-total em b { display: inline-block; margin: 0 2px; padding: 0 8px; border-radius: 8px; font-size: 23px; line-height: 32px; color: var(--navy); }
+.tk-total em b:nth-child(1) { background: #cfe5f9; }
+.tk-total em b:nth-child(2) { background: #a3cff5; }
+.tk-total em b:nth-child(3) { background: #79b8ee; }
+.tk-total strong { font-size: 23px; }
+/* The prices. */
+.tk-head, .tk-row { display: grid; grid-template-columns: 160px 76px 76px 114px; column-gap: 10px; align-items: center; text-align: center; }
+.tk-head { margin-top: 14px; padding-bottom: 8px; font-size: 17px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); }
+.tk-row { position: relative; height: 52px; border-top: 1px solid var(--line); font-size: 23px; color: var(--ink-soft); }
+.tk-row h4 { margin: 0; font-size: 24px; white-space: nowrap; color: var(--navy); }
+.tk-row b { font-size: 30px; letter-spacing: -0.01em; color: var(--navy); }
+/* A small source note under a line, level with the divider in the card beside it. */
+.tk-foot { position: absolute; left: 32px; right: 32px; bottom: 18px; padding-top: 14px; border-top: 1px solid rgba(0, 72, 121, 0.18); font-size: 17px; line-height: 22px; text-align: center; text-wrap: balance; color: var(--ink-soft); }
+.tk-line { top: 884px; }
+.page.is-current .tk > * { animation: five-rise 700ms var(--ease) calc(150ms + var(--i) * 160ms) both; }
+
+/* ============================================================ the five steps == */
+/* A staircase: five cards, each on a pedestal one step higher
+   than the last, the number faint on the pedestal. The blue deepens as it climbs.
+   The steps rise in turn when the page arrives. */
+.five-head { max-width: 900px; }
+.five { position: absolute; left: 160px; bottom: 80px; width: 1600px; height: 820px; }
+.five-step {
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--i) * 326px);
+  width: 296px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.five-step::after {
+  content: attr(data-n);
+  display: block;
+  box-sizing: border-box;
+  height: calc(80px + var(--i) * 75px);
+  margin-top: 18px;
+  padding: 16px 26px;
+  border-radius: 24px 24px 0 0;
+  background: linear-gradient(180deg, rgba(61, 155, 232, calc(0.14 + var(--i) * 0.07)), rgba(61, 155, 232, 0));
+  font-size: 60px;
+  font-weight: 700;
+  line-height: 1;
+  color: rgba(0, 72, 121, calc(0.16 + var(--i) * 0.03));
+}
+.five-card {
+  position: relative;
+  box-sizing: border-box;
+  height: 310px;
+  padding: 28px 28px 26px;
+  background: #fff;
+  border: 2px solid var(--line);
+  border-radius: 28px;
+  box-shadow: var(--shadow);
+}
+.five-card h3 { margin: 20px 0 10px; font-size: 32px; line-height: 1.1; color: var(--navy); }
+.five-card p { font-size: 23px; line-height: 1.32; color: var(--ink-soft); }
+.page.is-current .five-step { animation: five-rise 800ms var(--ease) calc(150ms + var(--i) * 140ms) both; }
+@keyframes five-rise { from { opacity: 0; transform: translateY(48px); } }
 
 /* ====================================================== why ai, why now == */
 /* Ported from the agentic-enterprise deck's "world" sequence, on the guide's light theme.
@@ -1054,7 +1304,9 @@ main { margin-left: var(--rail); }
 
 /* --------------------------------------------------------- the loop */
 .why-loop-canvas { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
-.why-loop-head { max-width: 640px; }
+.why-loop-head { max-width: 700px; }
+.why-loop-head h2 { font-size: 100px; line-height: 1.02; }
+.why-loop-head .sub { margin-top: 32px; font-size: 38px; line-height: 1.36; }
 
 /* -------------------------------------------------------- the close */
 .why-close { position: absolute; left: 160px; right: 160px; top: 0; bottom: 0; display: grid; place-content: center; text-align: center; }
@@ -1077,7 +1329,8 @@ main { margin-left: var(--rail); }
   <symbol id="i-data" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.5"/><path d="M4.5 5.5v13c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-13"/><path d="M4.5 12c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5"/></symbol>
   <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/><path d="M9.5 13h6M9.5 17h6"/></symbol>
   <symbol id="i-rules" viewBox="0 0 24 24"><path d="M10 6h10M10 12h10M10 18h10"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5 2.5-2.5M3.5 18l1.5 1.5 2.5-2.5"/></symbol>
-  <symbol id="i-team" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><circle cx="5" cy="17" r="2.5"/><circle cx="19" cy="17" r="2.5"/><path d="M12 10v3M10 13.5l-3.2 2M14 13.5l3.2 2"/></symbol>
+  <symbol id="i-people" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><path d="M5.8 20c.8-3.5 3.2-5.4 6.2-5.4s5.4 1.9 6.2 5.4"/><circle cx="4.6" cy="10" r="2.1"/><path d="M1.4 17.6c.4-2 1.5-3.2 3.2-3.6"/><circle cx="19.4" cy="10" r="2.1"/><path d="M22.6 17.6c-.4-2-1.5-3.2-3.2-3.6"/></symbol>
+<symbol id="i-team" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><circle cx="5" cy="17" r="2.5"/><circle cx="19" cy="17" r="2.5"/><path d="M12 10v3M10 13.5l-3.2 2M14 13.5l3.2 2"/></symbol>
   <symbol id="i-learn" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c1.5 1.5 3.5 2.5 6 2.5s4.5-1 6-2.5v-5"/><path d="M22 9v6"/></symbol>
   <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0 5 5L18 13a5 5 0 0 1-5.3 1.1L6.5 20.3a2 2 0 0 1-2.8-2.8l6.2-6.2A5 5 0 0 1 11 6l1.7-1.7a4 4 0 0 0 2 2z"/></symbol>
   <symbol id="i-measure" viewBox="0 0 24 24"><path d="M4 4v16h16"/><path d="M8.5 16v-4M12.5 16V9M16.5 16V6"/></symbol>
@@ -1098,12 +1351,15 @@ main { margin-left: var(--rail); }
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
   <symbol id="i-up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
   <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></symbol>
+  <symbol id="i-slides" viewBox="0 0 24 24"><rect x="3.5" y="4" width="7.5" height="6.5" rx="1.5"/><rect x="13" y="4" width="7.5" height="6.5" rx="1.5"/><rect x="3.5" y="13.5" width="7.5" height="6.5" rx="1.5"/><rect x="13" y="13.5" width="7.5" height="6.5" rx="1.5"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15"/><path d="M9.5 7V4.5h5V7"/><path d="M6.5 7l1 13.5h9l1-13.5"/><path d="M10.5 11v6M13.5 11v6"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-building" viewBox="0 0 24 24"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16"/><path d="M15 9h4a1 1 0 0 1 1 1v11"/><path d="M3 21h18"/><path d="M8 8h3M8 12h3M8 16h3"/></symbol>
   <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></symbol>
 </svg>
 
-<nav class="rail" aria-label="Pages"><ol></ol></nav>
+<button class="pages-btn" type="button" aria-controls="pages" aria-expanded="false" aria-label="All slides" title="All slides (O)"><svg><use href="#i-slides"/></svg></button>
+<nav class="rail" id="pages" aria-label="All slides" inert><div class="rail__head"><button class="rail__close" type="button" aria-label="Close"><svg><use href="#i-x"/></svg></button></div><ol></ol></nav>
 
 <div class="chrome">
   <div class="chrome__frame">
@@ -1136,13 +1392,13 @@ main { margin-left: var(--rail); }
 
   <section class="page" id="why-feed" data-short="Why AI, Why Now" data-chapter="Why AI, why now" data-scrub data-stops="0 1.06 2.32 3.59 5">
     <div class="stage"><div class="frame">
-      <div class="why-feed" data-today="1491">
+      <div class="why-feed" data-today="1770">
       <svg class="why-line" viewBox="0 0 1920 1080" aria-hidden="true">
-        <line class="why-line__track" x1="260" y1="880" x2="1660" y2="880"/>
-        <line class="why-line__fill" x1="260" y1="880" x2="1491" y2="880"/>
-        <g class="why-line__ticks"><text x="377" y="930">July</text><text x="610" y="930">August</text><text x="843" y="930">September</text><text x="1077" y="930">October</text><text x="1310" y="930">November</text><text x="1543" y="930">December</text></g>
-        <g class="why-line__mark" data-x="377"><line x1="420" y1="768" x2="377" y2="866"/><circle cx="377" cy="880" r="13"/></g><g class="why-line__mark" data-x="790"><line x1="960" y1="768" x2="790" y2="866"/><circle cx="790" cy="880" r="13"/></g><g class="why-line__mark" data-x="1345"><line x1="1500" y1="768" x2="1345" y2="866"/><circle cx="1345" cy="880" r="13"/></g>
-        <g class="why-line__mark why-line__mark--today" data-x="1491"><circle cx="1491" cy="880" r="13"/><text x="1491" y="846">Today</text></g>
+        <line class="why-line__track" x1="285" y1="880" x2="1840" y2="880"/>
+        <line class="why-line__fill" x1="285" y1="880" x2="1770" y2="880"/>
+        <g class="why-line__ticks"><text x="420" y="930">July</text><text x="690" y="930">August</text><text x="960" y="930">September</text><text x="1230" y="930">October</text><text x="1500" y="930">November</text><text x="1770" y="930">December</text></g>
+        <g class="why-line__mark" data-x="420"><line x1="420" y1="770" x2="420" y2="866"/><circle cx="420" cy="880" r="13"/></g><g class="why-line__mark" data-x="960"><line x1="960" y1="770" x2="960" y2="866"/><circle cx="960" cy="880" r="13"/></g><g class="why-line__mark" data-x="1500"><line x1="1500" y1="770" x2="1500" y2="866"/><circle cx="1500" cy="880" r="13"/></g>
+        <g class="why-line__mark why-line__mark--today" data-x="1770"><circle cx="1770" cy="880" r="13"/><text x="1770" y="846">Today</text></g>
       </svg>
       <div class="why-feed__cards">
         <div class="why-card" data-order="0" data-slot="0">
@@ -1185,26 +1441,26 @@ main { margin-left: var(--rail); }
     </div></div>
   </section>
 
-  <section class="page" id="why-curve" data-short="4 Minutes to 12 Hours" data-chapter="Why AI, why now" data-stops="0">
+  <section class="page" id="why-curve" data-short="4 Minutes to 16 Hours" data-chapter="Why AI, why now" data-stops="0">
     <div class="stage"><div class="frame">
       <header class="head head--wide why-copy">
         <p class="label">How long AI can work on its own</p>
-        <h2>From 4 minutes to 12 hours, in two years.</h2>
-        <p class="sub">The longest piece of work the best AI can carry through from start to finish, with no one stepping in. It has doubled about every three months.</p>
+        <h2>From 4 minutes to over 16 hours, in two years.</h2>
+        <p class="sub">The longest piece of work the best AI can carry through from start to finish, with no one stepping in. It has doubled about every three months, and the newest AI is already past what the test can reliably measure.</p>
       </header>
       <svg class="why-chart" viewBox="0 0 1600 560" aria-hidden="true">
         <line class="why-chart__axis" x1="80" y1="500" x2="1540" y2="500"/>
-        <g class="why-chart__grid"><line x1="80" y1="353.3" x2="1540" y2="353.3"/><text x="80" y="339">4 hours</text><line x1="80" y1="206.7" x2="1540" y2="206.7"/><text x="80" y="193">8 hours, a full workday</text></g>
-        <path class="why-chart__area" d="M80.0,497.6L92.2,497.4L104.3,497.3L116.5,497.2L128.7,497.1L140.8,497.0L153.0,496.8L165.2,496.7L177.3,496.5L189.5,496.4L201.7,496.2L213.8,496.1L226.0,495.9L238.2,495.7L250.3,495.5L262.5,495.3L274.7,495.1L286.8,494.9L299.0,494.7L311.2,494.4L323.3,494.2L335.5,493.9L347.7,493.7L359.8,493.4L372.0,493.1L384.2,492.8L396.3,492.5L408.5,492.1L420.7,491.8L432.8,491.4L445.0,491.0L457.2,490.7L469.3,490.2L481.5,489.8L493.7,489.4L505.8,488.9L518.0,488.4L530.2,487.9L542.3,487.3L554.5,486.8L566.7,486.2L578.8,485.6L591.0,485.0L603.2,484.3L615.3,483.6L627.5,482.9L639.7,482.1L651.8,481.3L664.0,480.5L676.2,479.6L688.3,478.7L700.5,477.8L712.7,476.8L724.8,475.8L737.0,474.7L749.2,473.6L761.3,472.4L773.5,471.2L785.7,469.9L797.8,468.6L810.0,467.2L822.2,465.8L834.3,464.2L846.5,462.7L858.7,461.0L870.8,459.3L883.0,457.5L895.2,455.6L907.3,453.6L919.5,451.6L931.7,449.4L943.8,447.2L956.0,444.9L968.2,442.4L980.3,439.9L992.5,437.2L1004.7,434.5L1016.8,431.6L1029.0,428.5L1041.2,425.4L1053.3,422.1L1065.5,418.6L1077.7,415.0L1089.8,411.3L1102.0,407.3L1114.2,403.2L1126.3,399.0L1138.5,394.5L1150.7,389.8L1162.8,385.0L1175.0,379.9L1187.2,374.6L1199.3,369.0L1211.5,363.2L1223.7,357.2L1235.8,350.9L1248.0,344.3L1260.2,337.4L1272.3,330.2L1284.5,322.7L1296.7,314.8L1308.8,306.6L1321.0,298.1L1333.2,289.2L1345.3,279.8L1357.5,270.1L1369.7,259.9L1381.8,249.3L1394.0,238.2L1406.2,226.6L1418.3,214.6L1430.5,201.9L1442.7,188.8L1454.8,175.0L1467.0,160.6L1479.2,145.6L1491.3,129.9L1503.5,113.6L1515.7,96.5L1527.8,78.6L1540.0,60.0L1540,500L80,500Z"/>
-        <path class="why-chart__line" d="M80.0,497.6L92.2,497.4L104.3,497.3L116.5,497.2L128.7,497.1L140.8,497.0L153.0,496.8L165.2,496.7L177.3,496.5L189.5,496.4L201.7,496.2L213.8,496.1L226.0,495.9L238.2,495.7L250.3,495.5L262.5,495.3L274.7,495.1L286.8,494.9L299.0,494.7L311.2,494.4L323.3,494.2L335.5,493.9L347.7,493.7L359.8,493.4L372.0,493.1L384.2,492.8L396.3,492.5L408.5,492.1L420.7,491.8L432.8,491.4L445.0,491.0L457.2,490.7L469.3,490.2L481.5,489.8L493.7,489.4L505.8,488.9L518.0,488.4L530.2,487.9L542.3,487.3L554.5,486.8L566.7,486.2L578.8,485.6L591.0,485.0L603.2,484.3L615.3,483.6L627.5,482.9L639.7,482.1L651.8,481.3L664.0,480.5L676.2,479.6L688.3,478.7L700.5,477.8L712.7,476.8L724.8,475.8L737.0,474.7L749.2,473.6L761.3,472.4L773.5,471.2L785.7,469.9L797.8,468.6L810.0,467.2L822.2,465.8L834.3,464.2L846.5,462.7L858.7,461.0L870.8,459.3L883.0,457.5L895.2,455.6L907.3,453.6L919.5,451.6L931.7,449.4L943.8,447.2L956.0,444.9L968.2,442.4L980.3,439.9L992.5,437.2L1004.7,434.5L1016.8,431.6L1029.0,428.5L1041.2,425.4L1053.3,422.1L1065.5,418.6L1077.7,415.0L1089.8,411.3L1102.0,407.3L1114.2,403.2L1126.3,399.0L1138.5,394.5L1150.7,389.8L1162.8,385.0L1175.0,379.9L1187.2,374.6L1199.3,369.0L1211.5,363.2L1223.7,357.2L1235.8,350.9L1248.0,344.3L1260.2,337.4L1272.3,330.2L1284.5,322.7L1296.7,314.8L1308.8,306.6L1321.0,298.1L1333.2,289.2L1345.3,279.8L1357.5,270.1L1369.7,259.9L1381.8,249.3L1394.0,238.2L1406.2,226.6L1418.3,214.6L1430.5,201.9L1442.7,188.8L1454.8,175.0L1467.0,160.6L1479.2,145.6L1491.3,129.9L1503.5,113.6L1515.7,96.5L1527.8,78.6L1540.0,60.0"/>
-        <circle class="why-chart__dot why-chart__dot--start" cx="80.0" cy="497.6" r="12"/>
+        <g class="why-chart__grid"><line x1="80" y1="390" x2="1540" y2="390"/><text x="80" y="376">4 hours</text><line x1="80" y1="280" x2="1540" y2="280"/><text x="80" y="266">8 hours, a full workday</text></g>
+        <path class="why-chart__area" d="M80.0,498.2L92.2,498.1L104.3,498.0L116.5,497.9L128.7,497.8L140.8,497.7L153.0,497.6L165.2,497.5L177.3,497.4L189.5,497.2L201.7,497.1L213.8,497.0L226.0,496.8L238.2,496.7L250.3,496.5L262.5,496.4L274.7,496.2L286.8,496.0L299.0,495.8L311.2,495.6L323.3,495.4L335.5,495.2L347.7,495.0L359.8,494.8L372.0,494.5L384.2,494.3L396.3,494.0L408.5,493.7L420.7,493.4L432.8,493.1L445.0,492.8L457.2,492.4L469.3,492.1L481.5,491.7L493.7,491.3L505.8,490.9L518.0,490.5L530.2,490.1L542.3,489.6L554.5,489.1L566.7,488.6L578.8,488.1L591.0,487.5L603.2,486.9L615.3,486.3L627.5,485.7L639.7,485.0L651.8,484.3L664.0,483.6L676.2,482.8L688.3,482.0L700.5,481.2L712.7,480.3L724.8,479.4L737.0,478.4L749.2,477.4L761.3,476.3L773.5,475.2L785.7,474.1L797.8,472.9L810.0,471.6L822.2,470.3L834.3,468.9L846.5,467.4L858.7,465.9L870.8,464.3L883.0,462.6L895.2,460.9L907.3,459.1L919.5,457.2L931.7,455.2L943.8,453.1L956.0,450.9L968.2,448.6L980.3,446.2L992.5,443.7L1004.7,441.0L1016.8,438.3L1029.0,435.4L1041.2,432.4L1053.3,429.2L1065.5,425.9L1077.7,422.4L1089.8,418.8L1102.0,415.0L1114.2,411.0L1126.3,406.9L1138.5,402.5L1150.7,398.0L1162.8,393.2L1175.0,388.2L1187.2,383.0L1199.3,377.5L1211.5,371.8L1223.7,365.8L1235.8,359.5L1248.0,353.0L1260.2,346.1L1272.3,338.9L1284.5,331.4L1296.7,323.5L1308.8,315.2L1321.0,306.6L1333.2,297.6L1345.3,288.1L1357.5,278.2L1369.7,267.9L1381.8,257.0L1394.0,245.7L1406.2,233.8L1418.3,221.3L1430.5,208.3L1442.7,194.7L1454.8,180.4L1467.0,165.5L1479.2,149.8L1491.3,133.5L1503.5,116.3L1515.7,98.4L1527.8,79.6L1540.0,60.0L1540.0,500L80,500Z"/>
+        <path class="why-chart__line" d="M80.0,498.2L92.2,498.1L104.3,498.0L116.5,497.9L128.7,497.8L140.8,497.7L153.0,497.6L165.2,497.5L177.3,497.4L189.5,497.2L201.7,497.1L213.8,497.0L226.0,496.8L238.2,496.7L250.3,496.5L262.5,496.4L274.7,496.2L286.8,496.0L299.0,495.8L311.2,495.6L323.3,495.4L335.5,495.2L347.7,495.0L359.8,494.8L372.0,494.5L384.2,494.3L396.3,494.0L408.5,493.7L420.7,493.4L432.8,493.1L445.0,492.8L457.2,492.4L469.3,492.1L481.5,491.7L493.7,491.3L505.8,490.9L518.0,490.5L530.2,490.1L542.3,489.6L554.5,489.1L566.7,488.6L578.8,488.1L591.0,487.5L603.2,486.9L615.3,486.3L627.5,485.7L639.7,485.0L651.8,484.3L664.0,483.6L676.2,482.8L688.3,482.0L700.5,481.2L712.7,480.3L724.8,479.4L737.0,478.4L749.2,477.4L761.3,476.3L773.5,475.2L785.7,474.1L797.8,472.9L810.0,471.6L822.2,470.3L834.3,468.9L846.5,467.4L858.7,465.9L870.8,464.3L883.0,462.6L895.2,460.9L907.3,459.1L919.5,457.2L931.7,455.2L943.8,453.1L956.0,450.9L968.2,448.6L980.3,446.2L992.5,443.7L1004.7,441.0L1016.8,438.3L1029.0,435.4L1041.2,432.4L1053.3,429.2L1065.5,425.9L1077.7,422.4L1089.8,418.8L1102.0,415.0L1114.2,411.0L1126.3,406.9L1138.5,402.5L1150.7,398.0L1162.8,393.2L1175.0,388.2L1187.2,383.0L1199.3,377.5L1211.5,371.8L1223.7,365.8L1235.8,359.5L1248.0,353.0L1260.2,346.1L1272.3,338.9L1284.5,331.4L1296.7,323.5L1308.8,315.2L1321.0,306.6L1333.2,297.6L1345.3,288.1L1357.5,278.2L1369.7,267.9L1381.8,257.0L1394.0,245.7L1406.2,233.8L1418.3,221.3L1430.5,208.3L1442.7,194.7L1454.8,180.4L1467.0,165.5L1479.2,149.8L1491.3,133.5L1503.5,116.3L1515.7,98.4L1527.8,79.6L1540.0,60.0"/>
+        <circle class="why-chart__dot why-chart__dot--start" cx="80.0" cy="498.2" r="12"/>
         <circle class="why-chart__dot why-chart__dot--end" cx="1540.0" cy="60.0" r="14"/>
         <text class="why-chart__tick" x="80" y="545">March 2024</text>
-        <text class="why-chart__tick" x="1540" y="545" text-anchor="end">March 2026</text>
+        <text class="why-chart__tick" x="1540" y="545" text-anchor="end">April 2026</text>
         <text class="why-chart__val" x="110" y="440">4 minutes</text>
         <text class="why-chart__cap" x="110" y="472">a single quick task</text>
-        <text class="why-chart__val why-chart__val--end" x="1500" y="60" text-anchor="end">12 hours</text>
-        <text class="why-chart__cap why-chart__cap--end" x="1500" y="94" text-anchor="end">a job that outlasts the workday</text>
+        <text class="why-chart__val why-chart__val--end" x="1500" y="60" text-anchor="end">16+ hours</text>
+        <text class="why-chart__cap why-chart__cap--end" x="1500" y="94" text-anchor="end">two full workdays</text>
       </svg>
     </div></div>
   </section>
@@ -1224,36 +1480,239 @@ main { margin-left: var(--rail); }
     <div class="stage"><div class="frame">
       <div class="why-close why-copy">
         <h2>Today is the slowest it will ever be.</h2>
-        <p class="sub">AI gets better every month. This is the least capable it will ever be.</p>
+        <p class="sub">Which makes today the best day to start.</p>
       </div>
     </div></div>
   </section>
 
-  <!-- How to get there · The four steps -->
-  <section class="page" id="steps" data-short="The Four Steps" data-chapter="The four steps" data-stops="0">
+  <!-- How to get there · The five steps -->
+  <section class="page" id="steps" data-short="The Five Steps" data-chapter="The five steps" data-stops="0">
     <div class="stage"><div class="frame">
-      <header class="head head--wide">
+      <header class="head five-head">
         <p class="label">How to get there</p>
-        <h2>Four steps to becoming AI&#8209;native.</h2>
+        <h2>Five steps to becoming AI&#8209;native.</h2>
       </header>
-      <div class="steps">
-        <div class="steps-card card" style="--tone: #3d9be8">
-          <div class="steps-top"><span class="steps-num">1</span><h3 class="steps-title">Pick the right tools</h3></div>
-          <div class="steps-qs"><p>Which tools are worth paying for?</p><p>Who needs which one?</p><p>How do people learn to use them?</p></div>
+      <div class="five">
+        <div class="five-step" style="--i:0" data-n="1">
+          <div class="five-card"><span class="icon"><svg><use href="#i-wrench"/></svg></span><h3>Pick the right tools</h3><p>Tools that do the work, not just answer.</p></div>
         </div>
-        <div class="steps-card card" style="--tone: #1b7cc7">
-          <div class="steps-top"><span class="steps-num">2</span><h3 class="steps-title">Build an AI&#8209;first culture</h3></div>
-          <div class="steps-qs"><p>How do you get people to work differently?</p><p>What happens to each person's role?</p><p>How do good habits spread across teams?</p></div>
+        <div class="five-step" style="--i:1" data-n="2">
+          <div class="five-card"><span class="icon"><svg><use href="#i-shield"/></svg></span><h3>Get security and governance right</h3><p>Move fast, safely. Control what AI sees and what it does.</p></div>
         </div>
-        <div class="steps-card card" style="--tone: #004879">
-          <div class="steps-top"><span class="steps-num">3</span><h3 class="steps-title">Get security and governance right</h3></div>
-          <div class="steps-qs"><p>What is AI allowed to see?</p><p>What is it allowed to do?</p><p>Who answers when it gets it wrong?</p></div>
+        <div class="five-step" style="--i:2" data-n="3">
+          <div class="five-card"><span class="icon"><svg><use href="#i-learn"/></svg></span><h3>Learn to work with AI</h3><p>Build your own workflows and shape AI to how you work.</p></div>
         </div>
-        <div class="steps-card card" style="--tone: #0a2540">
-          <div class="steps-top"><span class="steps-num">4</span><h3 class="steps-title">Get started</h3></div>
-          <div class="steps-qs"><p>Where do you begin?</p><p>How do you prove it works?</p><p>How do you roll it out to everyone?</p></div>
+        <div class="five-step" style="--i:3" data-n="4">
+          <div class="five-card"><span class="icon"><svg><use href="#i-people"/></svg></span><h3>Build an AI&#8209;first culture</h3><p>From &#8220;AI is something I try&#8221; to &#8220;AI is how I get my work done.&#8221;</p></div>
+        </div>
+        <div class="five-step" style="--i:4" data-n="5">
+          <div class="five-card"><span class="icon"><svg><use href="#i-data"/></svg></span><h3>Put your data to work</h3><p>Anyone can buy the same tools. No one else has your data.</p></div>
         </div>
       </div>
+    </div></div>
+  </section>
+
+  <!-- Step 1 · Pick the right tools: the two platforms -->
+  <section class="page" id="tools-pick" data-short="Claude or Grok Build" data-chapter="1 · Pick the right tools" data-stops="0">
+    <div class="stage"><div class="frame">
+      <header class="head head--wide">
+        <p class="label">Step 1 · Pick the right tools</p>
+        <h2>It comes down to two: Claude or Grok Build.</h2>
+      </header>
+      <div class="opts">
+        <article class="opt card" style="--i:0">
+          <div class="opt__brand"><svg class="opt__claude" viewBox="0 0 573 125" fill="currentColor" role="img" aria-label="Claude"><path d="M200.168 110.625C190.376 110.625 181.647 108.688 173.98 104.813C166.355 100.896 160.397 95.4167 156.105 88.375C151.814 81.3333 149.668 73.25 149.668 64.125C149.668 54.4167 151.855 45.7917 156.23 38.25C160.647 30.7083 166.751 24.8542 174.543 20.6875C182.335 16.4792 191.189 14.375 201.105 14.375C207.064 14.375 213.001 15.0208 218.918 16.3125C224.876 17.5625 230.105 19.5208 234.605 22.1875V42.75H228.98C227.397 35.2083 224.293 29.7292 219.668 26.3125C215.085 22.8958 208.814 21.1875 200.855 21.1875C193.23 21.1875 186.897 22.8958 181.855 26.3125C176.814 29.7292 173.085 34.5 170.668 40.625C168.251 46.7083 167.043 53.7917 167.043 61.875C167.043 69.8333 168.397 76.9792 171.105 83.3125C173.814 89.6458 177.835 94.6458 183.168 98.3125C188.501 101.979 194.918 103.813 202.418 103.813C207.501 103.813 211.855 102.813 215.48 100.813C219.147 98.8125 222.23 96.0833 224.73 92.625C227.23 89.125 229.564 84.8333 231.73 79.75H237.605L233.605 102.313C229.272 105.104 224.105 107.188 218.105 108.563C212.105 109.938 206.126 110.625 200.168 110.625ZM243.168 103.938C245.626 103.646 247.543 103.271 248.918 102.813C250.335 102.313 251.355 101.646 251.98 100.813C252.605 99.9792 252.918 98.9167 252.918 97.625V29.5625L243.168 25.875V21.6875L262.793 14.375H267.793V97.625C267.793 98.9167 268.105 99.9792 268.73 100.813C269.355 101.646 270.355 102.313 271.73 102.813C273.147 103.271 275.085 103.646 277.543 103.938V109.375H243.168V103.938ZM300.355 110.625C296.772 110.625 293.605 109.958 290.855 108.625C288.105 107.292 285.96 105.417 284.418 103C282.918 100.583 282.168 97.7917 282.168 94.625C282.168 90 283.626 86.1875 286.543 83.1875C289.501 80.1458 294.043 77.75 300.168 76L322.855 69.5625V62.75C322.855 58.2917 321.793 54.9167 319.668 52.625C317.585 50.3333 314.48 49.1875 310.355 49.1875C306.73 49.1875 303.855 50.2917 301.73 52.5C299.647 54.7083 298.605 57.7083 298.605 61.5V67.125H288.48C287.272 66.375 286.335 65.3958 285.668 64.1875C285.043 62.9375 284.73 61.5625 284.73 60.0625C284.73 57.1042 285.876 54.3958 288.168 51.9375C290.46 49.4375 293.564 47.4583 297.48 46C301.397 44.5417 305.689 43.8125 310.355 43.8125C316.189 43.8125 321.147 44.6875 325.23 46.4375C329.314 48.1875 332.418 50.7708 334.543 54.1875C336.668 57.6042 337.73 61.7292 337.73 66.5625V96.25C337.73 97.7083 338.022 98.875 338.605 99.75C339.23 100.625 340.23 101.333 341.605 101.875C343.022 102.375 344.98 102.771 347.48 103.063V108.5C343.855 109.792 340.376 110.438 337.043 110.438C333.001 110.438 329.751 109.479 327.293 107.563C324.876 105.646 323.439 102.896 322.98 99.3125C319.939 103.063 316.522 105.896 312.73 107.813C308.939 109.688 304.814 110.625 300.355 110.625ZM307.668 100.625C310.335 100.625 312.98 100 315.605 98.75C318.272 97.4583 320.689 95.6667 322.855 93.375V75.3125L305.855 80.375C302.939 81.25 300.71 82.625 299.168 84.5C297.626 86.3333 296.855 88.5833 296.855 91.25C296.855 93.0833 297.314 94.7083 298.23 96.125C299.147 97.5417 300.418 98.6458 302.043 99.4375C303.71 100.229 305.585 100.625 307.668 100.625ZM376.543 110.625C369.876 110.625 364.814 108.938 361.355 105.563C357.897 102.146 356.168 97.1667 356.168 90.625V58.375L346.418 54.9375V50.75L366.105 43.8125H371.043V88.0625C371.043 92.0208 372.043 94.9583 374.043 96.875C376.043 98.7917 379.126 99.75 383.293 99.75C385.96 99.75 388.814 99.1458 391.855 97.9375C394.939 96.7292 397.814 95.0625 400.48 92.9375V58.375L390.73 54.9375V50.75L410.418 43.8125H415.355V92.5C415.355 93.9583 415.647 95.125 416.23 96C416.855 96.875 417.855 97.5625 419.23 98.0625C420.605 98.5625 422.564 98.9792 425.105 99.3125V104.75L405.418 110H400.48V98.9375C396.98 102.563 393.085 105.417 388.793 107.5C384.543 109.583 380.46 110.625 376.543 110.625ZM458.73 110.625C453.105 110.625 448.043 109.354 443.543 106.813C439.085 104.229 435.585 100.688 433.043 96.1875C430.501 91.6458 429.23 86.5625 429.23 80.9375C429.23 73.6042 430.751 67.125 433.793 61.5C436.876 55.875 441.189 51.5208 446.73 48.4375C452.272 45.3542 458.689 43.8125 465.98 43.8125C468.355 43.8125 470.772 44.0625 473.23 44.5625C475.73 45.0625 478.085 45.7708 480.293 46.6875V29.5625L470.543 25.875V21.6875L490.168 14.375H495.168V92.5C495.168 93.9583 495.46 95.125 496.043 96C496.668 96.875 497.668 97.5625 499.043 98.0625C500.418 98.5625 502.376 98.9792 504.918 99.3125V104.75L485.23 110H480.293V101.438C477.168 104.396 473.751 106.667 470.043 108.25C466.335 109.833 462.564 110.625 458.73 110.625ZM464.855 100.563C467.355 100.563 469.96 100.042 472.668 99C475.376 97.9167 477.918 96.4583 480.293 94.625V56C476.21 52.6667 471.751 51 466.918 51C462.168 51 458.126 52.125 454.793 54.375C451.46 56.625 448.939 59.7083 447.23 63.625C445.564 67.5417 444.73 71.9792 444.73 76.9375C444.73 81.6458 445.48 85.7708 446.98 89.3125C448.48 92.8542 450.73 95.625 453.73 97.625C456.772 99.5833 460.48 100.563 464.855 100.563ZM541.293 110.625C535.168 110.625 529.647 109.229 524.73 106.438C519.814 103.646 515.96 99.7708 513.168 94.8125C510.418 89.8125 509.043 84.1875 509.043 77.9375C509.043 71.6042 510.46 65.8333 513.293 60.625C516.126 55.4167 520.001 51.3125 524.918 48.3125C529.876 45.3125 535.376 43.8125 541.418 43.8125C546.001 43.8125 550.272 44.7708 554.23 46.6875C558.189 48.6042 561.501 51.2917 564.168 54.75C566.876 58.2083 568.668 62.1667 569.543 66.625L524.168 80.375C525.418 85.875 527.897 90.1875 531.605 93.3125C535.355 96.3958 539.96 97.9375 545.418 97.9375C550.001 97.9375 554.105 96.8542 557.73 94.6875C561.355 92.4792 564.564 89.1458 567.355 84.6875L572.168 86.1875C571.001 91.1042 568.939 95.4167 565.98 99.125C563.064 102.792 559.48 105.625 555.23 107.625C550.98 109.625 546.335 110.625 541.293 110.625ZM553.293 64.75C552.71 61.9583 551.751 59.5208 550.418 57.4375C549.126 55.3125 547.501 53.6875 545.543 52.5625C543.585 51.3958 541.397 50.8125 538.98 50.8125C535.939 50.8125 533.231 51.7083 530.856 53.5C528.481 55.2917 526.626 57.8333 525.293 61.125C523.96 64.375 523.293 68.1458 523.293 72.4375C523.293 73.1458 523.314 73.7083 523.355 74.125L553.293 64.75Z"></path><path d="M54.375 118.75L56.125 111L58.125 101L59.75 93L61.25 83.125L62.125 79.875L62 79.625L61.375 79.75L53.875 90L42.5 105.375L33.5 114.875L31.375 115.75L27.625 113.875L28 110.375L30.125 107.375L42.5 91.5L50 81.625L54.875 76L54.75 75.25H54.5L21.5 96.75L15.625 97.5L13 95.125L13.375 91.25L14.625 90L24.5 83.125L49.125 69.375L49.5 68.125L49.125 67.5H47.875L43.75 67.25L29.75 66.875L17.625 66.375L5.75 65.75L2.75 65.125L0 61.375L0.25 59.5L2.75 57.875L6.375 58.125L14.25 58.75L26.125 59.5L34.75 60L47.5 61.375H49.5L49.75 60.5L49.125 60L48.625 59.5L36.25 51.25L23 42.5L16 37.375L12.25 34.75L10.375 32.375L9.625 27.125L13 23.375L17.625 23.75L18.75 24L23.375 27.625L33.25 35.25L46.25 44.875L48.125 46.375L49 45.875V45.5L48.125 44.125L41.125 31.375L33.625 18.375L30.25 13L29.375 9.75C29.0417 8.625 28.875 7.375 28.875 6L32.75 0.750006L34.875 0L40.125 0.750006L42.25 2.625L45.5 10L50.625 21.625L58.75 37.375L61.125 42.125L62.375 46.375L62.875 47.75H63.75V47L64.375 38L65.625 27.125L66.875 13.125L67.25 9.125L69.25 4.375L73.125 1.87501L76.125 3.25L78.625 6.875L78.25 9.125L76.875 18.75L73.875 33.875L72 44.125H73.125L74.375 42.75L79.5 36L88.125 25.25L91.875 21L96.375 16.25L99.25 14H104.625L108.5 19.875L106.75 26L101.25 33L96.625 38.875L90 47.75L86 54.875L86.375 55.375H87.25L102.125 52.125L110.25 50.75L119.75 49.125L124.125 51.125L124.625 53.125L122.875 57.375L112.625 59.875L100.625 62.25L82.75 66.5L82.5 66.625L82.75 67L90.75 67.75L94.25 68H102.75L118.5 69.125L122.625 71.875L125 75.125L124.625 77.75L118.25 80.875L109.75 78.875L89.75 74.125L83 72.5H82V73L87.75 78.625L98.125 88L111.25 100.125L111.875 103.125L110.25 105.625L108.5 105.375L97 96.625L92.5 92.75L82.5 84.375H81.875V85.25L84.125 88.625L96.375 107L97 112.625L96.125 114.375L92.875 115.5L89.5 114.875L82.25 104.875L74.875 93.5L68.875 83.375L68.25 83.875L64.625 121.625L63 123.5L59.25 125L56.125 122.625L54.375 118.75Z" fill="#D97757"></path></svg><span class="opt__by">By <svg class="opt__maker" viewBox="0 0 570 64" fill="currentColor" role="img" aria-label="Anthropic"><path d="M139.492 12.9945H160.265V62.9392H173.525V12.9945H194.298V1.06077H139.492V12.9945Z" fill="currentColor"></path><path d="M116.066 44.3757L88.221 1.06077H73.1934V62.9392H86.011V19.6243L113.856 62.9392H128.884V1.06077H116.066V44.3757Z" fill="currentColor"></path><path d="M247.337 25.7238H218.166V1.06077H204.906V62.9392H218.166V37.6575H247.337V62.9392H260.597V1.06077H247.337V25.7238Z" fill="currentColor"></path><path d="M24.663 1.06077L0 62.9392H13.7901L18.834 49.9447H44.6365L49.6796 62.9392H63.4696L38.8066 1.06077H24.663ZM23.2946 38.453L31.7348 16.7072L40.175 38.453H23.2946Z" fill="currentColor"></path><path d="M370.475 0C352.619 0 339.978 13.2597 339.978 32.0884C339.978 50.7403 352.619 64 370.475 64C388.243 64 400.796 50.7403 400.796 32.0884C400.796 13.2597 388.243 0 370.475 0ZM370.475 51.6243C360.044 51.6243 353.68 44.1989 353.68 32.0884C353.68 19.8011 360.044 12.3757 370.475 12.3757C380.818 12.3757 387.094 19.8011 387.094 32.0884C387.094 44.1989 380.818 51.6243 370.475 51.6243Z" fill="currentColor"></path><path d="M555.845 42.1657C553.547 48.1768 548.95 51.6243 542.674 51.6243C532.243 51.6243 525.878 44.1989 525.878 32.0884C525.878 19.8011 532.243 12.3757 542.674 12.3757C548.95 12.3757 553.547 15.8232 555.845 21.8343H569.901C566.453 8.57459 556.11 0 542.674 0C524.818 0 512.177 13.2597 512.177 32.0884C512.177 50.7403 524.818 64 542.674 64C556.199 64 566.541 55.337 569.989 42.1657H555.845Z" fill="currentColor"></path><path d="M471.337 1.06077L496 62.9392H509.525L484.862 1.06077H471.337Z" fill="currentColor"></path><path d="M443.403 1.06077H413.171V62.9392H426.431V40.4862H443.403C457.459 40.4862 466.033 33.0608 466.033 20.7735C466.033 8.48619 457.459 1.06077 443.403 1.06077ZM442.784 28.5525H426.431V12.9945H442.784C449.326 12.9945 452.773 15.6464 452.773 20.7735C452.773 25.9006 449.326 28.5525 442.784 28.5525Z" fill="currentColor"></path><path d="M329.812 19.8895C329.812 8.22099 321.238 1.06077 307.182 1.06077H276.95V62.9392H290.21V38.7182H304.971L318.232 62.9392H332.906L318.223 36.8734C325.593 34.0402 329.812 28.0743 329.812 19.8895ZM290.21 12.9945H306.564C313.105 12.9945 316.552 15.3812 316.552 19.8895C316.552 24.3978 313.105 26.7845 306.564 26.7845H290.21V12.9945Z" fill="currentColor"></path></svg></span></div>
+          <h3>One company makes the AI and the apps.</h3>
+          <div class="opt__runs"><small>Runs on</small><span class="mtile"><i><svg viewBox="0 0 125 125" role="img" aria-label="Claude"><path d="M54.375 118.75L56.125 111L58.125 101L59.75 93L61.25 83.125L62.125 79.875L62 79.625L61.375 79.75L53.875 90L42.5 105.375L33.5 114.875L31.375 115.75L27.625 113.875L28 110.375L30.125 107.375L42.5 91.5L50 81.625L54.875 76L54.75 75.25H54.5L21.5 96.75L15.625 97.5L13 95.125L13.375 91.25L14.625 90L24.5 83.125L49.125 69.375L49.5 68.125L49.125 67.5H47.875L43.75 67.25L29.75 66.875L17.625 66.375L5.75 65.75L2.75 65.125L0 61.375L0.25 59.5L2.75 57.875L6.375 58.125L14.25 58.75L26.125 59.5L34.75 60L47.5 61.375H49.5L49.75 60.5L49.125 60L48.625 59.5L36.25 51.25L23 42.5L16 37.375L12.25 34.75L10.375 32.375L9.625 27.125L13 23.375L17.625 23.75L18.75 24L23.375 27.625L33.25 35.25L46.25 44.875L48.125 46.375L49 45.875V45.5L48.125 44.125L41.125 31.375L33.625 18.375L30.25 13L29.375 9.75C29.0417 8.625 28.875 7.375 28.875 6L32.75 0.750006L34.875 0L40.125 0.750006L42.25 2.625L45.5 10L50.625 21.625L58.75 37.375L61.125 42.125L62.375 46.375L62.875 47.75H63.75V47L64.375 38L65.625 27.125L66.875 13.125L67.25 9.125L69.25 4.375L73.125 1.87501L76.125 3.25L78.625 6.875L78.25 9.125L76.875 18.75L73.875 33.875L72 44.125H73.125L74.375 42.75L79.5 36L88.125 25.25L91.875 21L96.375 16.25L99.25 14H104.625L108.5 19.875L106.75 26L101.25 33L96.625 38.875L90 47.75L86 54.875L86.375 55.375H87.25L102.125 52.125L110.25 50.75L119.75 49.125L124.125 51.125L124.625 53.125L122.875 57.375L112.625 59.875L100.625 62.25L82.75 66.5L82.5 66.625L82.75 67L90.75 67.75L94.25 68H102.75L118.5 69.125L122.625 71.875L125 75.125L124.625 77.75L118.25 80.875L109.75 78.875L89.75 74.125L83 72.5H82V73L87.75 78.625L98.125 88L111.25 100.125L111.875 103.125L110.25 105.625L108.5 105.375L97 96.625L92.5 92.75L82.5 84.375H81.875V85.25L84.125 88.625L96.375 107L97 112.625L96.125 114.375L92.875 115.5L89.5 114.875L82.25 104.875L74.875 93.5L68.875 83.375L68.25 83.875L64.625 121.625L63 123.5L59.25 125L56.125 122.625L54.375 118.75Z" fill="#D97757"></path></svg></i><b>Claude</b></span><em>Only Claude&#8217;s<br>own AI</em></div>
+          <ul class="opt__rows">
+            <li><b>Claude</b><span>Your everyday assistant.</span></li>
+            <li><b>Claude Code</b><span>An agent that writes code and creates things.</span></li>
+            <li><b>Claude Duet</b><span>Your personal agent.</span></li>
+          </ul>
+          <p class="opt__adv"><strong>Advantage:</strong> Anthropic builds both the AI and the apps you use it in. So what you set up once, like your email, your files and how you like things done, carries over to every Claude app.</p>
+        </article>
+        <article class="opt card" style="--i:1">
+          <div class="opt__brand"><svg class="opt__grok" viewBox="0 0 34 32" fill="none" role="img" aria-label="Grok"><path d="M13.374 20.5407L24.4555 12.3506C24.9988 11.9491 25.7753 12.1057 26.0342 12.7294C27.3966 16.0185 26.7879 19.9712 24.0772 22.6851C21.3666 25.3989 17.595 25.9941 14.1477 24.6386L10.3818 26.3843C15.7832 30.0806 22.3422 29.1665 26.4409 25.0601C29.692 21.8051 30.6989 17.3683 29.7574 13.3673L29.7659 13.3758C28.4006 7.49809 30.1016 5.14871 33.5859 0.344576C33.6683 0.230667 33.7508 0.116757 33.8333 0L29.2482 4.59055V4.57631L13.3712 20.5436" fill="currentColor"></path><path d="M11.0867 22.5312C7.20979 18.8234 7.87821 13.0852 11.1862 9.77618C13.6323 7.3271 17.64 6.32755 21.1385 7.79698L24.8959 6.05986C24.219 5.57005 23.3514 5.04322 22.3559 4.67301C17.8562 2.81914 12.469 3.7418 8.81115 7.40114C5.29271 10.9238 4.18626 16.3402 6.08628 20.9621C7.5056 24.4164 5.17893 26.8597 2.8352 29.3259C2.00465 30.2001 1.17126 31.0744 0.5 31.9999L11.0838 22.534" fill="currentColor"></path></svg><span class="opt__name">Grok Build</span><span class="opt__by">Formerly Cursor · by <svg class="opt__maker opt__maker--spacex" viewBox="0.1128 0.543 146.6922 17.8613" fill="currentColor" role="img" aria-label="SpaceX"><path d="M33.4556 7.10059C35.9425 7.10059 37.5024 8.14389 37.5024 9.99707V11.2383C37.5024 13.2081 36.1594 14.0693 33.6704 14.0693H24.7524V18.4062H21.3345V7.10059H33.4556ZM146.805 0.544922V0.561523C141.398 1.00137 120.15 3.63015 105.414 18.4062H99.9458L100.557 17.7988C103.641 14.8268 117.282 2.23051 146.803 0.542969L146.805 0.544922ZM56.2397 18.4043H52.1655L50.3599 15.9287H39.8169L41.6274 14H48.9526L45.4292 9.17285L47.5093 6.62012L56.2397 18.4043ZM72.1841 7.09863C74.0086 7.09865 75.3021 7.72865 75.6343 9.07031H62.8081V16.2803H75.6343C75.2694 17.7734 74.4885 18.4042 72.2827 18.4043H62.5786C60.9037 18.4043 59.3268 17.7248 59.3267 15.9209V9.58203C59.3267 7.778 60.9037 7.09868 62.5786 7.09863H72.1841ZM90.7222 12.834H83.8247V16.2803H95.6489V18.4043H80.3481V10.8975H90.7222V12.834ZM120.998 18.4043H115.584L110.775 14.9082H110.777C111.663 14.2168 112.602 13.5232 113.51 12.9014L120.998 18.4043ZM12.9351 7.09863C14.8252 7.09865 15.9037 8.0272 16.2358 9.07031H3.59424V11.5049H13.3979V11.5029C15.3722 11.6154 16.5677 12.4597 16.5679 14.0488V15.8535C16.5677 17.6083 15.5242 18.4014 13.4331 18.4014H3.43018C1.52352 18.4014 0.428522 17.6897 0.112793 16.2783H13.4849V13.6934H3.54541C1.70432 13.7036 0.459473 12.8582 0.459473 11.3691V9.58203C0.459473 7.87612 1.66924 7.09863 3.77686 7.09863H12.9351ZM24.7524 12H33.0435C34.3863 12 34.5356 11.5512 34.5356 10.7412V10.2979C34.5356 9.50218 34.3371 9.07228 32.8774 9.07227H24.7729L24.7524 12ZM109.604 9.87891C108.627 10.4554 107.562 11.1202 106.646 11.7334L100.298 7.09863H105.705L109.604 9.87891ZM109.607 9.88086L109.604 9.87891L109.607 9.87793V9.88086ZM95.811 9.07031H80.3481V7.09863H95.811V9.07031Z"></path></svg></span></div>
+          <h3>One app. You pick whose AI to use.</h3>
+          <div class="opt__runs"><small>Runs on</small><span class="mtile"><i><svg viewBox="0 0 34 32" fill="none" role="img" aria-label="Grok" style="color:#000"><path d="M13.374 20.5407L24.4555 12.3506C24.9988 11.9491 25.7753 12.1057 26.0342 12.7294C27.3966 16.0185 26.7879 19.9712 24.0772 22.6851C21.3666 25.3989 17.595 25.9941 14.1477 24.6386L10.3818 26.3843C15.7832 30.0806 22.3422 29.1665 26.4409 25.0601C29.692 21.8051 30.6989 17.3683 29.7574 13.3673L29.7659 13.3758C28.4006 7.49809 30.1016 5.14871 33.5859 0.344576C33.6683 0.230667 33.7508 0.116757 33.8333 0L29.2482 4.59055V4.57631L13.3712 20.5436" fill="currentColor"></path><path d="M11.0867 22.5312C7.20979 18.8234 7.87821 13.0852 11.1862 9.77618C13.6323 7.3271 17.64 6.32755 21.1385 7.79698L24.8959 6.05986C24.219 5.57005 23.3514 5.04322 22.3559 4.67301C17.8562 2.81914 12.469 3.7418 8.81115 7.40114C5.29271 10.9238 4.18626 16.3402 6.08628 20.9621C7.5056 24.4164 5.17893 26.8597 2.8352 29.3259C2.00465 30.2001 1.17126 31.0744 0.5 31.9999L11.0838 22.534" fill="currentColor"></path></svg></i><b>Grok</b></span><span class="mtile"><i><svg viewBox="146.69 227.04 267.2 264.81" role="img" aria-label="OpenAI"><path d="M249.176 323.434V298.276C249.176 296.158 249.971 294.569 251.825 293.509L302.406 264.381C309.29 260.409 317.5 258.555 325.973 258.555C357.75 258.555 377.877 283.185 377.877 309.399C377.877 311.253 377.877 313.371 377.611 315.49L325.178 284.771C322.001 282.919 318.822 282.919 315.645 284.771L249.176 323.434ZM367.283 421.415V361.301C367.283 357.592 365.694 354.945 362.516 353.092L296.048 314.43L317.763 301.982C319.617 300.925 321.206 300.925 323.058 301.982L373.639 331.112C388.205 339.586 398.003 357.592 398.003 375.069C398.003 395.195 386.087 413.733 367.283 421.412V421.415ZM233.553 368.452L211.838 355.742C209.986 354.684 209.19 353.095 209.19 350.975V292.718C209.19 264.383 230.905 242.932 260.301 242.932C271.423 242.932 281.748 246.641 290.49 253.26L238.321 283.449C235.146 285.303 233.555 287.951 233.555 291.659V368.455L233.553 368.452ZM280.292 395.462L249.176 377.985V340.913L280.292 323.436L311.407 340.913V377.985L280.292 395.462ZM300.286 475.968C289.163 475.968 278.837 472.259 270.097 465.64L322.264 435.449C325.441 433.597 327.03 430.949 327.03 427.239V350.445L349.011 363.155C350.865 364.213 351.66 365.802 351.66 367.922V426.179C351.66 454.514 329.679 475.965 300.286 475.965V475.968ZM237.525 416.915L186.944 387.785C172.378 379.31 162.582 361.305 162.582 343.827C162.582 323.436 174.763 305.164 193.563 297.485V357.861C193.563 361.571 195.154 364.217 198.33 366.071L264.535 404.467L242.82 416.915C240.967 417.972 239.377 417.972 237.525 416.915ZM234.614 460.343C204.689 460.343 182.71 437.833 182.71 410.028C182.71 407.91 182.976 405.792 183.238 403.672L235.405 433.863C238.582 435.715 241.763 435.715 244.938 433.863L311.407 395.466V420.622C311.407 422.742 310.612 424.331 308.758 425.389L258.179 454.519C251.293 458.491 243.083 460.343 234.611 460.343H234.614ZM300.286 491.854C332.329 491.854 359.073 469.082 365.167 438.892C394.825 431.211 413.892 403.406 413.892 375.073C413.892 356.535 405.948 338.529 391.648 325.552C392.972 319.991 393.766 314.43 393.766 308.87C393.766 271.003 363.048 242.666 327.562 242.666C320.413 242.666 313.528 243.723 306.644 246.109C294.725 234.457 278.307 227.042 260.301 227.042C228.258 227.042 201.513 249.815 195.42 280.004C165.761 287.685 146.694 315.49 146.694 343.824C146.694 362.362 154.638 380.368 168.938 393.344C167.613 398.906 166.819 404.467 166.819 410.027C166.819 447.894 197.538 476.231 233.024 476.231C240.172 476.231 247.058 475.173 253.943 472.788C265.859 484.441 282.278 491.854 300.286 491.854Z" fill="#000"/></svg></i><b>GPT</b></span><span class="mtile"><i><svg viewBox="0 0 125 125" role="img" aria-label="Claude"><path d="M54.375 118.75L56.125 111L58.125 101L59.75 93L61.25 83.125L62.125 79.875L62 79.625L61.375 79.75L53.875 90L42.5 105.375L33.5 114.875L31.375 115.75L27.625 113.875L28 110.375L30.125 107.375L42.5 91.5L50 81.625L54.875 76L54.75 75.25H54.5L21.5 96.75L15.625 97.5L13 95.125L13.375 91.25L14.625 90L24.5 83.125L49.125 69.375L49.5 68.125L49.125 67.5H47.875L43.75 67.25L29.75 66.875L17.625 66.375L5.75 65.75L2.75 65.125L0 61.375L0.25 59.5L2.75 57.875L6.375 58.125L14.25 58.75L26.125 59.5L34.75 60L47.5 61.375H49.5L49.75 60.5L49.125 60L48.625 59.5L36.25 51.25L23 42.5L16 37.375L12.25 34.75L10.375 32.375L9.625 27.125L13 23.375L17.625 23.75L18.75 24L23.375 27.625L33.25 35.25L46.25 44.875L48.125 46.375L49 45.875V45.5L48.125 44.125L41.125 31.375L33.625 18.375L30.25 13L29.375 9.75C29.0417 8.625 28.875 7.375 28.875 6L32.75 0.750006L34.875 0L40.125 0.750006L42.25 2.625L45.5 10L50.625 21.625L58.75 37.375L61.125 42.125L62.375 46.375L62.875 47.75H63.75V47L64.375 38L65.625 27.125L66.875 13.125L67.25 9.125L69.25 4.375L73.125 1.87501L76.125 3.25L78.625 6.875L78.25 9.125L76.875 18.75L73.875 33.875L72 44.125H73.125L74.375 42.75L79.5 36L88.125 25.25L91.875 21L96.375 16.25L99.25 14H104.625L108.5 19.875L106.75 26L101.25 33L96.625 38.875L90 47.75L86 54.875L86.375 55.375H87.25L102.125 52.125L110.25 50.75L119.75 49.125L124.125 51.125L124.625 53.125L122.875 57.375L112.625 59.875L100.625 62.25L82.75 66.5L82.5 66.625L82.75 67L90.75 67.75L94.25 68H102.75L118.5 69.125L122.625 71.875L125 75.125L124.625 77.75L118.25 80.875L109.75 78.875L89.75 74.125L83 72.5H82V73L87.75 78.625L98.125 88L111.25 100.125L111.875 103.125L110.25 105.625L108.5 105.375L97 96.625L92.5 92.75L82.5 84.375H81.875V85.25L84.125 88.625L96.375 107L97 112.625L96.125 114.375L92.875 115.5L89.5 114.875L82.25 104.875L74.875 93.5L68.875 83.375L68.25 83.875L64.625 121.625L63 123.5L59.25 125L56.125 122.625L54.375 118.75Z" fill="#D97757"></path></svg></i><b>Claude</b></span><span class="mtile"><i><img alt="Gemini" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiBpZD0iTGF5ZXJfMSIgdmlld0JveD0iMCAwIDE5MiAxOTIiPjxkZWZzPjxjbGlwUGF0aCBpZD0iY2xpcHBhdGgiPjxwYXRoIGQ9Ik0xNjQuOTMgODYuNjhjLTEzLjU2LTUuODQtMjUuNDItMTMuODQtMzUuNi0yNC4wMS0xMC4xNy0xMC4xNy0xOC4xOC0yMi4wNC0yNC4wMS0zNS42LTIuMjMtNS4xOS00LjA0LTEwLjU0LTUuNDItMTYuMDJDOTkuNDUgOS4yNiA5Ny44NSA4IDk2IDhzLTMuNDUgMS4yNi0zLjkgMy4wNWMtMS4zOCA1LjQ4LTMuMTggMTAuODEtNS40MiAxNi4wMi01Ljg0IDEzLjU2LTEzLjg0IDI1LjQzLTI0LjAxIDM1LjYtMTAuMTcgMTAuMTYtMjIuMDQgMTguMTctMzUuNiAyNC4wMS01LjE5IDIuMjMtMTAuNTQgNC4wNC0xNi4wMiA1LjQyQzkuMjYgOTIuNTUgOCA5NC4xNSA4IDk2czEuMjYgMy40NSAzLjA1IDMuOWM1LjQ4IDEuMzggMTAuODEgMy4xOCAxNi4wMiA1LjQyIDEzLjU2IDUuODQgMjUuNDIgMTMuODQgMzUuNiAyNC4wMSAxMC4xNyAxMC4xNyAxOC4xOCAyMi4wNCAyNC4wMSAzNS42IDIuMjQgNS4yIDQuMDQgMTAuNTQgNS40MiAxNi4wMkE0LjAzIDQuMDMgMCAwIDAgOTYgMTg0YzEuODUgMCAzLjQ1LTEuMjYgMy45LTMuMDUgMS4zOC01LjQ4IDMuMTgtMTAuODEgNS40Mi0xNi4wMiA1Ljg0LTEzLjU2IDEzLjg0LTI1LjQyIDI0LjAxLTM1LjYgMTAuMTctMTAuMTcgMjIuMDQtMTguMTggMzUuNi0yNC4wMSA1LjItMi4yNCAxMC41NC00LjA0IDE2LjAyLTUuNDJBNC4wMyA0LjAzIDAgMCAwIDE4NCA5NmMwLTEuODUtMS4yNi0zLjQ1LTMuMDUtMy45LTUuNDgtMS4zOC0xMC44MS0zLjE4LTE2LjAyLTUuNDIiIGNsYXNzPSJzdDAiLz48L2NsaXBQYXRoPjxjbGlwUGF0aCBpZD0iY2xpcHBhdGgtMSI+PHBhdGggZD0iTTE2NC45MyA4Ni42OGMtMTMuNTYtNS44NC0yNS40Mi0xMy44NC0zNS42LTI0LjAxLTEwLjE3LTEwLjE3LTE4LjE4LTIyLjA0LTI0LjAxLTM1LjYtMi4yMy01LjE5LTQuMDQtMTAuNTQtNS40Mi0xNi4wMkM5OS40NSA5LjI2IDk3Ljg1IDggOTYgOHMtMy40NSAxLjI2LTMuOSAzLjA1Yy0xLjM4IDUuNDgtMy4xOCAxMC44MS01LjQyIDE2LjAyLTUuODQgMTMuNTYtMTMuODQgMjUuNDMtMjQuMDEgMzUuNi0xMC4xNyAxMC4xNi0yMi4wNCAxOC4xNy0zNS42IDI0LjAxLTUuMTkgMi4yMy0xMC41NCA0LjA0LTE2LjAyIDUuNDJDOS4yNiA5Mi41NSA4IDk0LjE1IDggOTZzMS4yNiAzLjQ1IDMuMDUgMy45YzUuNDggMS4zOCAxMC44MSAzLjE4IDE2LjAyIDUuNDIgMTMuNTYgNS44NCAyNS40MiAxMy44NCAzNS42IDI0LjAxIDEwLjE3IDEwLjE3IDE4LjE4IDIyLjA0IDI0LjAxIDM1LjYgMi4yNCA1LjIgNC4wNCAxMC41NCA1LjQyIDE2LjAyQTQuMDMgNC4wMyAwIDAgMCA5NiAxODRjMS44NSAwIDMuNDUtMS4yNiAzLjktMy4wNSAxLjM4LTUuNDggMy4xOC0xMC44MSA1LjQyLTE2LjAyIDUuODQtMTMuNTYgMTMuODQtMjUuNDIgMjQuMDEtMzUuNiAxMC4xNy0xMC4xNyAyMi4wNC0xOC4xOCAzNS42LTI0LjAxIDUuMi0yLjI0IDEwLjU0LTQuMDQgMTYuMDItNS40MkE0LjAzIDQuMDMgMCAwIDAgMTg0IDk2YzAtMS44NS0xLjI2LTMuNDUtMy4wNS0zLjktNS40OC0xLjM4LTEwLjgxLTMuMTgtMTYuMDItNS40MiIgY2xhc3M9InN0MCIvPjwvY2xpcFBhdGg+PHJhZGlhbEdyYWRpZW50IGlkPSJyYWRpYWwtZ3JhZGllbnQiIGN4PSItMTIyLjQ5IiBjeT0iLTIyMy41MyIgcj0iMTEwLjk4IiBmeD0iLTEyMi40OSIgZnk9Ii0yMjMuNTMiIGdyYWRpZW50VHJhbnNmb3JtPSJtYXRyaXgoMSAwIDAgLS41NCAwIC0uOTMpIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIuMzEiIHN0b3AtY29sb3I9IiMzMTg2ZmYiLz48c3RvcCBvZmZzZXQ9Ii40MiIgc3RvcC1jb2xvcj0iIzQ0OTFmZiIvPjxzdG9wIG9mZnNldD0iLjQ1IiBzdG9wLWNvbG9yPSIjNGM5NmZmIi8+PHN0b3Agb2Zmc2V0PSIuODEiIHN0b3AtY29sb3I9IiNlN2YxZmYiLz48c3RvcCBvZmZzZXQ9Ii44OSIgc3RvcC1jb2xvcj0iI2ZmZiIvPjwvcmFkaWFsR3JhZGllbnQ+PHN0eWxlPi5zdDB7ZmlsbDpub25lfTwvc3R5bGU+PC9kZWZzPjxnIHN0eWxlPSJjbGlwLXBhdGg6dXJsKCNjbGlwcGF0aCkiPjxpbWFnZSB4bGluazpocmVmPSJkYXRhOmltYWdlL2pwZWc7YmFzZTY0LC85ai80UzUrYUhSMGNEb3ZMMjV6TG1Ga2IySmxMbU52YlM5NFlYQXZNUzR3THdBOFAzaHdZV05yWlhRZ1ltVm5hVzQ5SXUrN3Z5SWdhV1E5SWxjMVRUQk5jRU5sYUdsSWVuSmxVM3BPVkdONmEyTTVaQ0kvUGdvOGVEcDRiWEJ0WlhSaElIaHRiRzV6T25nOUltRmtiMkpsT201ek9tMWxkR0V2SWlCNE9uaHRjSFJyUFNKQlpHOWlaU0JZVFZBZ1EyOXlaU0E1TGpFdFl6QXdNeUF4TGpBd01EQXdNQ3dnTURBd01DOHdNQzh3TUMwd01Eb3dNRG93TUNBZ0lDQWdJQ0FnSWo0S0lDQWdQSEprWmpwU1JFWWdlRzFzYm5NNmNtUm1QU0pvZEhSd09pOHZkM2QzTG5jekxtOXlaeTh4T1RrNUx6QXlMekl5TFhKa1ppMXplVzUwWVhndGJuTWpJajRLSUNBZ0lDQWdQSEprWmpwRVpYTmpjbWx3ZEdsdmJpQnlaR1k2WVdKdmRYUTlJaUlLSUNBZ0lDQWdJQ0FnSUNBZ2VHMXNibk02ZUcxd1BTSm9kSFJ3T2k4dmJuTXVZV1J2WW1VdVkyOXRMM2hoY0M4eExqQXZJZ29nSUNBZ0lDQWdJQ0FnSUNCNGJXeHVjenA0YlhCSFNXMW5QU0pvZEhSd09pOHZibk11WVdSdlltVXVZMjl0TDNoaGNDOHhMakF2Wnk5cGJXY3ZJZ29nSUNBZ0lDQWdJQ0FnSUNCNGJXeHVjenBwYkd4MWMzUnlZWFJ2Y2owaWFIUjBjRG92TDI1ekxtRmtiMkpsTG1OdmJTOXBiR3gxYzNSeVlYUnZjaTh4TGpBdklnb2dJQ0FnSUNBZ0lDQWdJQ0I0Yld4dWN6cGtZejBpYUhSMGNEb3ZMM0IxY213dWIzSm5MMlJqTDJWc1pXMWxiblJ6THpFdU1TOGlDaUFnSUNBZ0lDQWdJQ0FnSUhodGJHNXpPbmh0Y0UxTlBTSm9kSFJ3T2k4dmJuTXVZV1J2WW1VdVkyOXRMM2hoY0M4eExqQXZiVzB2SWdvZ0lDQWdJQ0FnSUNBZ0lDQjRiV3h1Y3pwemRFVjJkRDBpYUhSMGNEb3ZMMjV6TG1Ga2IySmxMbU52YlM5NFlYQXZNUzR3TDNOVWVYQmxMMUpsYzI5MWNtTmxSWFpsYm5RaklqNEtJQ0FnSUNBZ0lDQWdQSGh0Y0RwRGNtVmhkRzl5Vkc5dmJENUJaRzlpWlNCSmJHeDFjM1J5WVhSdmNpQXlPUzQySUNoTllXTnBiblJ2YzJncFBDOTRiWEE2UTNKbFlYUnZjbFJ2YjJ3K0NpQWdJQ0FnSUNBZ0lEeDRiWEE2UTNKbFlYUmxSR0YwWlQ0eU1ESTFMVEEyTFRJMVZERXhPakU0T2pJeExUQTNPakF3UEM5NGJYQTZRM0psWVhSbFJHRjBaVDRLSUNBZ0lDQWdJQ0FnUEhodGNEcFVhSFZ0WW01aGFXeHpQZ29nSUNBZ0lDQWdJQ0FnSUNBOGNtUm1Pa0ZzZEQ0S0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnUEhKa1pqcHNhU0J5WkdZNmNHRnljMlZVZVhCbFBTSlNaWE52ZFhKalpTSStDaUFnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJRHg0YlhCSFNXMW5PbmRwWkhSb1BqSTFOand2ZUcxd1IwbHRaenAzYVdSMGFENEtJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdQSGh0Y0VkSmJXYzZhR1ZwWjJoMFBqSTFNand2ZUcxd1IwbHRaenBvWldsbmFIUStDaUFnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJRHg0YlhCSFNXMW5PbVp2Y20xaGRENUtVRVZIUEM5NGJYQkhTVzFuT21admNtMWhkRDRLSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnUEhodGNFZEpiV2M2YVcxaFoyVStMemxxTHpSQlFWRlRhMXBLVW1kQlFrRm5SVUZCUVVGQlFVRkVMemRSUVhOVlIyaDJaRWM1ZW1GSE9YZEpSRTExVFVGQk5GRnJiRTVCS3pCQlFVRkJRVUZDUVVGQlFVRkJRVUZGUVNZamVFRTdRVkZCUVVGQlFVRkJVVUZDTHlzMFFVUnJSbXRpTWtwc1FVZFVRVUZCUVVGQlppOWlRVWxSUVVKblVVVkNRVlZGUW1kVlJrSm5hMGRDVVZsS1EzZG5SMEpuWjB4RVFXOUxRM2R2U3lZamVFRTdSRUpCVFVSQmQwMUVRWGRSUkVFMFVFVkJPRTlFUWsxVVJrSlJWRVY0ZDJKSGVITmpTSGc0WmtoNE9HWkllRGhtU0hkRlNFSjNZMDVFUVRCWlJVSkJXVWRvVlZKR1VtOW1TSGc0WmlZamVFRTdTSGc0WmtoNE9HWkllRGhtU0hnNFpraDRPR1pJZURobVNIZzRaa2g0T0daSWVEaG1TSGc0WmtoNE9HWkllRGhtU0hnNFpraDRPR1pJZURobUx6aEJRVVZSWjBFdlFVVkJRWGRGVWlZamVFRTdRVUZKVWtGUlRWSkJaaTlGUVdGSlFVRkJRVWhCVVVWQ1FWRkZRVUZCUVVGQlFVRkJRVUZSUmtGM1NVZEJVVUZJUTBGclMwTjNSVUZCWjBsRVFWRkZRa0ZSUlVGQlFVRkJRVUZCUVNZamVFRTdRVkZCUTBGM1VVWkNaMk5KUTFGdlRFVkJRVU5CVVUxRVFXZFJRMEpuWTBSQ1FVbEhRVzVOUWtGblRWSkNRVUZHU1ZKSmVGRldSVWRGTWtWcFkxbEZWVTF3UjJoQ2VGZDRVV2xRUWlZamVFRTdWWFJJYUUxNFdtazRRMUo1WjNaRmJGRjZVbFJyY1V0NVdUTlFRMDVWVVc1ck5rOTZUbWhrVlZwSVZFUXdkVWxKU205TlNrTm9aMXBvU2xKR1VuRlRNRlowVGxaTFFuSjVOQzlRUlNZamVFRTdNVTlVTUZwWVYwWnNZVmN4ZUdSWWJEbFhXakpvY0dGdGRITmlWelYyV1ROU01XUnVaRFJsV0hBM1prZ3hLMll6VDBWb1dXRklhVWx0UzJrMGVVNXFieXREYXpWVFZteHdaVmx0V2lZamVFRTdjV0p1U2pKbGJqVkxhbkJMVjIxd05tbHdjWEYxYzNKaE5uWnZVa0ZCU1VOQlVVbEVRbEZWUlVKUldVVkRRVTFFWWxGRlFVRm9SVVJDUTBWVFRWVkZSbFZTVG1oSloxcDRaMXBGZVNZamVFRTdiMkpJZDBaTlNGSTBVMDVEUmxaS2FXTjJSWHBLUkZKRVoyaGhVMVY1VjJsWk4weERRak5RVTA1bFNrVm5lR1JWYTNkblNrTm9aMXBLYWxwR1IybGthMlJHVlRNNGNVOTZkM2xuY0NZamVFRTdNQ3RRZW1oS1UydDBUVlJWTlZCU2JHUlpWMVp3WWxoR01XVllNVkpzV20xa2IyRlhjSEppUnpGMVlqSlNNV1J1WkRSbFdIQTNaa2d4SzJZelQwVm9XV0ZJYVVsdFMyazBlVTVxYnlZamVFRTdLMFJzU2xkWGJEVnBXbTF3ZFdOdVdqWm1hM0ZQYTNCaFlXNXhTMjF4Y1RaNWRISnhLM1l2WVVGQmQwUkJVVUZEUlZGTlVrRkVPRUU1VlRSeE4wWllXWEUzUmxoWmNUZEdXRmx4TnlZamVFRTdSbGhaY1RkR1dGbHhOMFpZV1hFMmRVdDBWbmhUTVZoQmNsSmlSa3hZVEVaaFlUVTBjSEIyYkdscGJrSnpWbkJrV0VaRVpHTkxkWGhXZGtaRWMxWmthWEp6Vm1ScGNuTldaR2x5Y3lZamVFRTdWbVJwY25OV1pHbHljMVprYVhKelZtUnBjbk5XWkdseWMxWmthWEp6Vm1GNFV6UTBjWE5NV1VWeVIyWkJhMEpaTUhWRE1sRnBjSFJPYW1KSlVsY3JkVTFHY0RSWVEyTlpNblpEY1NZamVFRTdURTVvZEdsWmNXbDVXV0paYTB0bllrTjRXRUUwYjJKM2NUTnBhREpMZFhoV01rdDFlRll5UzNWNFZqSkxkWGhXTWt0MWVGWXlTM1Y0VmpKTGRYaFdNa3QxZUZZeVMzVlBTM1JGTkNZamVFRTdjRmRHYzBOV1NqVkxXVXhhWjBsbFUyTkVkbXRUVjNsTlZVaE1aWEZQSzFGTmJUWlBUa0o1Tm10dk56VkZlbUp2TkZWUFpGWlllSGxRUnpKbFFYVlVWa1pLTmpRNFlVUm5VbU5QYnlZamVFRTdRVGs0YlVwT1RYTlRUMmgxVVRObVNtZDBSVzlKZFU5VGRWTjBjVWxXYkdKS1RVTkdORTlNUm5aRGNtVkxTRmx4TjBaWVdYRTNSbGhaY1RkR1dGbHhOMFpZV1hFM1JsaFpjVGRHV0NZamVFRTdXWEUzUmxoWmNUZEdWM05WY2xkUFFrdHBOemRaUTNwQlVWWjRUMFpDTTNsQ1RHUkRRMVpZWkN0eE1UTjVjVlZ1VEhnMGEydDFPVlZCU2l0TVMxcFVZek5JWjFOdE5ERmpZaTlHYkNZamVFRTdVbTAxWTA1UFp6SXhhbVkzVjFFNFVuWkhibGhTWVhoMk9YSkRTbk5hWVdST1RGQldVVk5RYVhsNVRUTkhlVmxGTDNOeU9FMUNkbTFTUjFSeU9HMUtUM0poTkVSQllqVmpRelJOTkNZamVFRTdielpPT0cxSFoyaFlWbk5NUW1WRWFGRXlUVlZQZUZZeVMzVjRWakpMZFhoV01rdDFlRll5UzNWNFZqSkxkWGhXTWt0MWVGWXlTM1Y0Vm5oNFZtODBjRlZhUjI5TmFWZFpRME4xU2lZamVFRTdkMjlQSzFGS1ltOVNVMHhWVGxGRFp6YzFWRXRVYmpSelZFZGtVakZYYkdacGVrZHVUakpsU0VGNE1qZ3hVV3R1Wmt0S1ZHUnFhbmRLVms1eFJFVTVZM0ZOYmt4cWFWRjRkbGR5TVNZamVFRTdlVkJGTWtSSGRtcDJiVUkyTkZKS1JYTlRXakpYYjA1NVJ5dFhlR3MwYlZoRmVXcFVUbEV5Unl0YVZVTTJjbEJxV2xSWldHeFJUamg1TkU5d2VYaFViVWRqUjIxWVFVOUdTa2RLU3lZamVFRTdUVTVPVWxac1prUlVSbVZFYVdoa1dFRnljMVprYVhKelZtUnBjbk5XWkdseWMxWmthWEp6Vm1ScGNuTldaR2x5YzFaa2FYSlNlRk56WkhGYVJXeEpRMFYxU21kdlQxRk5iVFpGVlNZamVFRTdhVEZETDBOb2MzQnNUbnB6VjA1cFQzRTJjakY2UjI1T01pdEVRM2hoTHpGSmMxUnRUa3RVZEdOWFJrbzFjbTl6WTNCS1kzbE5SVTB3Y0U5U2RIUkZWbTVOTkVVd2RWWjZhRU5EUlNZamVFRTdXR0pVYTAxTmRHYzBLMUZOYWpCNU4wbHdiV1JwYVRabVZVSnNaVzB6ZFhkNldWazBUMnA2YkZBM1lUbEhNaXRhUVhoMWRXNUtUVWx5YzJWUFNHZGhWRXBHZUROSmQwZE1SekJUYXlZamVFRTdiMDlTVFZaMFYwUm5OVWRyY21kalExYzRRM1Y0VmpKTGRYaFdNa3QxZUZZeVMzVjRWakpMZFhoV01rdDFlRll4WTBOeVIyRnRVa3BhUVVsWFlXRnNaRGh3YkU1emFrWktkRkYyVHlZamVFRTdTMjVtVFZkbFducE5WMDVwVjNFMloyWnBNM3BJYkd4a2RHZDRUVkF4U3psWmF6YzFWVnAxTlhjME1HdHViVXBQVm10MVpFTkxSMXB4TlVaMVFWYzBjR1JuVm5OYVNVMVRjbmR1TkNZamVFRTdjM2xOWTFoR2VYbFViWGhyU1hCdE1YZFpNMUkyY2tsNVEzaDFhVUZPT0RKMVRFVTRMM0ZOYVdOUldEVklaazF2V1ZoWVUzbEtha1J4VUhacFkweFRXbThyUkZWUVprdDZhVko0Y0NZamVFRTdha0psVmpjMVZFeEhlVVZyWmtaalZuQjJiRXBwTWtOVFMxTlRkVlpyVFdkV1VVaEpjRmhaUlhWNFZqSkxkWGhXTWt0MWVGWXlTM1Y0VmpKTGRYaFdNa0pXYWs1VVNWTk1TVUpEZWlZamVFRTdWRlZIV1N0VVNsUmlSMHRXV0d3MVVVaG1UbVpzZW5WV2FuaHpXakZVVlU1cWRtMTJiSEZJV2xsTlZFVk9VM1pUVXpJclFWcE1aSFpvZUUxa2RYQnBla2hNUVZoYU5EUnZTakp5YXlZamVFRTdiVGhDV21sNVpHbHljMHRHZDNsNVNXRTFlVlp2YUhadGQzZFpjbVJpY1UxMFFrMXlXbkZFVGpkd2MwUjZaWEo2Y0d4Q1l6aGhZalYxVFZkQ01FZG1UV2xyZG1sUEsxcEpkM1ZFVENZamVFRTdTMmx2ZEZOUWFtbGpURlZqYVU5ME9WVTVPSEpzYUZWYVJUTjBUbFJ5VkdaTllXVkdjMnByVkcweGRuZGhZalZwVkhoT09GcHdjbUl6VVVrMk5XbDVaek5EVTA5cWJFSjVhMmh6UWlZamVFRTdWbWRqWjJ4a1oxTTNSbGhaY1RkR1dGbHhOMFpZV1hFM1JsaFpjWFJaTlVWc1NWRXdNR3hDYlU1cmJUSjRRMVl6WkhoVGRTdGhlazVzWTIxRlJXaDJOM0p5ZG0xd2VscHVVSGhSV1NZamVFRTdkbkZrZVZSWVRVdFBVek5oV1ZsTldYWmFVMU5qZVRoYVpIQnBhV3hOY2xaUFdtdFlUV2xHUVRWT2JUZEdUSE5MUjNkTmEwRjRTbGhMVGpoNU9FOVBNMFI2V2t0U1JWTTFkVGxNWnlZamVFRTdaRUp4T1ZGcE5IcFJXakJQYm5kMlRXRnlUM0pEVjIxaVUwZE9NVWRVU1RjMmVEYzFZMDFpYVhsdE1uUXhWSFpyZGtSaGVrNUZkek14VHl0V2VYaHllSEJ1WVdGb01ETjZTRzVwWWlZamVFRTdTWHBVSzNreFJHTmlOV2hhVFZScmVHMTVRM2wyVVZGT09IZE5iVTU1V1ZSVWNURjFRVkZPT0hjMWVHSTBiRTFKTTNKc1FrUmhRM0pCTlVKTVpVSk1jMVprYVhKelZtUnBjbk5XWkNZamVFRTdhWEpxWjFaVGEySmlTelZzYlVWMWRUVmhRVFZ5Y3pnelNXaEdTVGN5WXpjMWNFNVNiR016U0VaSmNqSlZiWFZoY2twcll5OUlSbXAxYjBWdGRWRjRiREpQU21veE0xZHdlbGswYVNZamVFRTdOMGhIYkRCbk0zcE9hVmhMYVhCVmVXSktNMGhEZEhKbmRWTkJXVWRUTkVsamVYTmxUek5HZVRWaFdIRnRZbXBVWVdRd2RYRXhWa3Q1YVcxa1JIQjBUemg2Y1RsVmNXTnpNMWRNUmlZamVFRTdWRzlqTW1FeGNHdDZUR3BDZDFwVVYwNUtiR2RwTVVkVE16RlVhM1ZHYUhoTWEyNXdaMDFXTkd0YVFtUnJSV0kxVkV4SGVVVnJOWE0zTkRGSEsxbHRWRWMxUlZwemF6QTJMM2REYlNZamVFRTdLMkV2VEdwamNVVXlVelptWkRGQk0zcFhOVmxQV0VOVFpUSTRkR0ZhYUZOcE5VVlRhbFZoYjNscmRHZFdUV2xzTWt0MWVGWXlTM1Y0VmpKTGRYaFdielJEYkVSNlNGazFhalZEZWlZamVFRTdhV3hHTmk5WVRsSnhXazlhYWtOU1dHdG9NM3BTV2pWUFpHcERWRE5LU25KdGRHeEtla2xLVUdWU2F6RjVWVU0xYlUxd1JtUlJiWEI2VDNoNll5OUlTa3hhV1ZSWVRUSk5NMHRxU2lZamVFRTdVemxKTldGS2MzVktjMUZ1U21sVVExZFNaVWxVYlZacGFtSnBOV00wUXpjd2NWcDFUazVuZERGSGNERlJaRk50WkVod1pFMDRNM0U1VnpCWGNHMDNkelJoWkVSdWVqSjBURFZ1VWlZamVFRTdaellyWXpGb1preFJSMnQ1VjBaemJsUkJiR0o1ZUZKaVp6SkxSbEphUTAxQ1EySlVUekoxUTBOT09IaHdkMkp2ZVZwQ2NERXlaSFE0ZDJOelNFcG9TbXhYYkROV1lXSTFjVGd3U0NZamVFRTdUWGg1V2xCYVZGWndiWFI1VW1OMVNsUmhSbkZxVFZkUlluZHBUWEphVDNoV01rdDFlRll5UzNWNFZqSkxkRWh3WjB0VlRsQXdUMWt5VW5OcGEzUTVNM3BUTm14NlkxTlJNMlZoVENZamVFRTdUelV5VGt4YVVsaE9aRXA1YjI5SFpVdHZkMUpNWmtkVFYxUXliR0UzV210M2JUVk5UV2xCYkhOMEsyMWFUV055WlUxeGFXSklNbmt3V2xWdVRURTVWWEJ0Vm1sc1ltcGFUbEpVYWlZamVFRTdRVUp0T1RCdFR6TlZZVzVYUzAxcFFWb3hSMnQzVDJjeFQzTjBSRTlSVFRaTVFtbGtTRzE2TW05Tk1tSkRSVWhCYms4eGFHSk1aMGR2YkdGVWFGa3lNVmhEYUhKR1dGbHZZbkpwY1NZamVFRTdUR2hsYUVkV1UwUlpRMjVXYUV0a2MzYzRjMWNyUWxwV2NGVXpWR1pPV201cE5XMU5jM1F3SzFOMFRURlhWVTlrUVhBNVluUnpUWGRhVDFKR1J6VlRNazk0VmpKTGRYaFdNa3QxZUNZamVFRTdWakpMZEVoQlZXOWxXV0pJVFdaSlIyTlZiM1pWTmpWeFRsUkdlazFhVTBjM2FqWTFiM000V0U5NGJFeEtWak42VjFSRWJGSkxTRnBMTlZSaVdVTndUbUpuTlUxVFdrTmhhVEZyUkNZamVFRTdNbmxaYlc1NFZrWTNTVVIwYkRCS2RHTTROa1Z0WjBNeE1ucGFObGwxZEhvMmJFRlVRMjFrV205Qk5raFZObTl2UzFrMU1USnJhVWhVTldONFMwTnNZbVpPTjJsRWFIbHVZV2Q0ZWlZamVFRTdURUZoVTFad1QxTlJNV2x5YzFWUGVGWXlTM1Y0VmtWU1NHTmFRWE4zYlRGcFpIaHRUR3RpYjAxeE1HdHRiM3BYV2pOTmVITjNNREE1VFRGSFZucHZUV2gwWldkNlFXMDFWVlZtYkNZamVFRTdSRmszUmxoWmNUZEdXRmx4TjBaWVdYRTBORVpWY0VZeWVYRlpXbWR3WW1SNFZrSjZXRm8wVDFKRFUxTXphMEo2VXpacVJUVjFUMU5WZW5kRlNFNVViSGgxV0VkVFJrMWxXVXBFV2lZamVFRTdlRTlEUkVKVVJYcGlUV1ZUUVdGd1drWkhWMHhpY0d3d1FUUjFWRXRzYkRGRlpEZ3lkVzFNY1RnclVrcHliRk5EWXpaeVVUVkxaRXh0YTJ3d01XUTROamRTTlVoWWVrdEZhMGRpTHlZamVFRTdRVUY1WVdsdlRtMWFSWE5HZFZSUk1XbHljMVprYVhKelZtUnBjVWxwUnpSNVJXMVpWR1Y0V0dOYWFWcERNMUZhVm5CTE9VMHhiV04xWW1wYWFuQjVPVTB4VDFWMVpFSnJSbk5PYUNZamVFRTdiVUpPZVZsdk4wdEhlREpMZFhoV01rdDFlRll5UzNWNFZqSkxjbGRIVWtsVFJVNU9TRlZhYWxwSlRuTlRiSFI2WWtFMWNtTXlSbmxKVkZOeE5IUmxkV0Z1VUdkamNVOVNURnBaU3lZamVFRTdXbkZhTkZjemVFWkJjbFJMYW1waGNGcElSRVZTWVVwYVNGQkhRMDF6YVVkcFkydENaRkZpU0UxNlJFdHVRbmx3U21WWE9VTmpNekpyZVRBMmRreEdTamR0VDJoUFpGWnZjemRuZWlZamVFRTdRMEpyV0U5dE1DdFdjRXRuZVRWMFkyTXlRMjFTYkRSTFIzRlpWbVIyYVdoeVJsaFpjVGRHVlZwRGRuaEVTM0JHYzBGVWJsUTBPWGh0U0d4TVprRk5kREJ0VUhCdGNucHNlbU5aV2lZamVFRTdaSEEyWkUweFYxVjFZa0ZLTjJKcVdWcG5lV05yU1haTGJXSnpWbVJwY25OV1pHbHljMVprYVhKelZtUm5WbGw1TVhsRmIzTm5WVkJNUTBOTmIyNXFkRzFLU1VNMGRHUnFkRzFFYkNZamVFRTdkMDUzZVVwUVpWY3ZSM1V5WVhaS2NHdHVTMnM0TDNkck5XaFVkMVV3VTNwTFNXeEdZM2cxV1RKMmVGWmtXRUpIVmpoTVRHcDBWRzFXVTAxeloxZDFZVlF6YTFFemVscFpTakEyTHlZamVFRTdTMFZwZGtrMlJUVXdWMnA2VDNWNVFrczFWak42Y1dSTWJtTlpjVUpUY0hwbFdXTjZRbTkzYmsweVQxSmhZVTFDZVRCVVYyeHdhRTlUTkd0Vk1UWk1aVWRRUlhSUE9VWjJSRWhwVnlZamVFRTdia05GTkRoVE1HMU5SblZoYW1KTlpWVXlNRkpVZWxRM1l6ZGlXbWhhV25WU1EweExkRXRuY0ZSaVRscHRhelZ0VFUxeWMxazJRVnB4T0doak1rRlVhVVZpV21sVFluZHBUWEphVHlZamVFRTdlRll5UzNWNFZqSkxkWGhXTWt0MWVGWXlTM1YzUzNSYVkwSkRZbEU0TUdVeVZsTm5ka1ZyZFc5dlFVUnRTR3Q0VGxVMWMxZDJiVFJyTldkYVkweG9lWGx3VlRGNVFUTllUVVJLYVNZamVFRTdXVVJOYVVseWMyVlBXV3R6WW1aSVRYRkhOVUpJV0VscFJFMDFWVVJrVTJjeGVrdDRRbmhqYXpCcmRrZENjbTAwTURCeFpHWnJTMVo1T1dNMlJGUmFia2RLVlRGWGNIcGxXV00zUmlZamVFRTdSWGgzVmtoVVRtaEVUM3BCVWtOWFVtSjBiVkZOZWsxU1dDOXZNRzUwYkdkNlNqUkhkakJaWmtSRU5Ia3JSekVyYVhvMFdTdE5kbWh5YkRCekswZEJOV3NyUjJvMFRsQmhieko1YlNZamVFRTdWMVp6UlVVMWMySkZhVzB5V1dWVVNUVkZTVTFxTURZeVNYQjBiWFo1ZW1OeFJWZFJNbk5rUzFwblZFeHJlRU5hVW1waVRXTjBiMVpqWjNsa2FYSnpWbVJwY25OV1pHbHljMVprYVNZamVFRTdjbk5XWkdseWMxWlZjRkowYTFORlJrcGtWRWgzYmt0d1VtTllTMWRIWVc5VFF6SlpiVk5FY21OcmJVOVlSWGhFU0daTlJFcHFZMk0xUm5GWWFFaG1UVmRYU201SVRYRnBLekkyTlNZamVFRTdXRFJVV2pSNWFreGtNVGMxV2tkRVExZFdRVlI1TVhwTmVHSlBVRXRUUTJNeFQySk1SbXR3Y0VwaWFWaG1UbTVwZW05VVYzcG5OVlY2V1ZrNVVUTlJWSFV4YzA5UlJ6SmFWV00zYkNZamVFRTdVV2xxYXpCeGJ6WmFXVTAzWTAxaEx6bEZaalZQVXpoa2JEUmlkakJTTjFrclQzWm9jbXd3YWpKM1NFOXVkekJXUm5CV1JEQjVkVmRhYlUxaFdUSXlibFUzV21wNmVYUnJXVXAwWVNZamVFRTdNblpIYlRKWmN6VjBPRmx3YmtSR1ZFMWhVbUpSUlZOdmVXOXpNU3RDVEhOV1pHbHljMVprYVhKelZtUnBjbk5XWkdseWMxWmthWEY1VkhCblVWVnVNVVpMY1dObldFWjVhR2hsY2lZamVFRTdlRzF5V21wNlJIRTRiMWxzWlRGRVNFMVRZMWhEYTFWRFdsTk5lSEJSVW5oUEszTkllSGxJUVc1cFYyMWpia05KYnpSc1NqTnliSE5YU2t0dFpEaDJha3BEZEVGMmVGcHNVWGxMYmlZamVFRTdLMjVSTVhCMGJXSkVTek0wZDNsMlZISk5SVVJpVFhGUFZqSkhTMHRrVVRabFMyUk5jMGRXZWtKQ1YwZHVSSGQzSzB0NU5FY3ZNR05RUkVRMGNUaEVXVEEwWlVkRWVGVTRRM0ZzWnlZamVFRTdRako1U25sd05FVlNTR0ZCWkhOeVRUSlphV2x2TkVGTmNrMXRVVU5KVm1GYVYxTjZXR2RaUlhRMFJtUnBjbk5XWkdseWMxWmthWEp6Vm1ScGNuTldaR2x5YzFaWGRVNXpWVXBrWmlZamVFRTdVakZWTlVWMFIxRk5VekZsTXlzeGJFMW5Oak5PUm1obGNGRXdXVFZxVkVSeVdtaEtjRlpKVDFrNFp6RnhTa3A1ZFd4WGF6UXdjbkUwVm1KVlZrOVVRMjk1TVdweGQzazJRMmhzUnlZamVFRTdhekk1WVZwc1VVeHNOR2Q2VUZNM1kyTldNbnBKYVZoYU5HOXdPVVJCUzJSTmN6UnVUV2xHWWpCR09FMVFSWHB3TTI5cVNHbFhiUzlTU0docWVFeFVXV2xIUkdsVVV6UlNha0poTUNZamVFRTdka00wVEZNeVFtZFRNMmx5YzFaa2FYSnpWbVJwY25OV1pHbHljMVprYVhKelZtUnBjbk5XWVVsNFZrUllSV1pKU0VGWGRWRlRSRlZ5U1hOSGVYRlVhRFZOVm5OUE1XSlVWek5QV1NZamVFRTdPRE5ZV2sxQ1dYcGtNbFJMWTNnMVQweE1SbE5ZVUVWUlkzSk1XSGR4V2tKM1NYQnpTMVJwZEVzNFRVSlpOVWxOYUVNd05EQXZWREphYUd3d1Z6WkhSV3hzSzJ4aFkzZEJObHByZUNZamVFRTdZemRHWjFwYVdWZDRWbEpzTkdSb2FtaFRZWGh3VVZwT2VVRkdVMjFMV0ZWM2NHUlVSbGhWZDBzelZFWllXWEUzUmxoWmNUZEdXRmx4TjBaWVdYRTNSbGhaY1RkR1dGbHhOMFpZV1NZamVFRTdjVGRHV0ZseGMyUmhha0ZuY0daa1VWWkNNbmxLUkZaSlRXSXhUM2x4UkhSc1JXOTFTbXRuZUZoVllrRTNOMXBxZVdrMFQxTkRVVE5HYjFGbGJWWkZUMDVMUzBWaE0yRjJWRWt3TVNZamVFRTdPRXMxVEZwcFpXMU9Ta1ZWZVhNM1NtbFNkR3huYVROUlozbFVWRXhCTVVjeVdGSnBOV1ZQUkVzNVVIUmhTMDV6ZVVsb2VtOVNWSGt6YW05Q2JHOUVhMUpEUzBGNVZFNTJSa3h6VmlZamVFRTdaR2x5YzFaa2FYSnpWbVJwY25OV1pHbHljMVprYVhKelZtUnBjbk5XWkdseWMxWmthWEp6Vm1ScGNuTldZVWw0VmxOcmFuRk5RbGxyU2xwbFYyZFpTR0pMZVVkdFZWVm5kamxPY2lZamVFRTdXR0pMY0ZKalYyVk9TVXgyVTNSNmRHeEtaelJ6YzFOWWRuQktjakI1U0VFeGJrVnhVVFpUWVdwaVEwbEtSMHBPTjB4VGNVVmlXbHBIUkdaRVIzbERlREF2YWxSaVRHOTRZM0ZGUlNZamVFRTdPSFJ5WTB0UGJWZG5UMVJIUzA1U1lVUktUbWRZTkZWMWVGWXlTM1Y0VmpKTGRYaFdNa3QxZUZZeVMzVjRWakpMZFhoV01rdDFlRll5UzNWNFZqSkxkWGhXTWt0MWVGWXlTM1Y0VmlZamVFRTdiMnBHUTJwTVJVUm5jRUpEUVhWTVRVMVBiVkZKWVhCUlV6Sm1WRUZVTUhsQ2FUQnVSMmN5TUdkV05scElaMWxsUlhGU05sTkJaVzFKWjJ0WmEyWmlObU5HY0hScmVFWjBha0pOYnlZamVFRTdURmxNTW5sWlJHRkpiM1JGYjAxck1rRkxaMGRHVEhOV1pHbHljMVprYVhKelZtUnBjbk5XWkdseWMxWmthWEp6Vm1ScGNuTldaR2x5YzFaa2FYSnpWbVJwY25OV1pHbHljMVprYVNZamVFRTdjbk5XWVVsNFZsbDVRVFJGVlhCT1FVUXlkMVY0Y0ZST2NYWm9hbE5QUm5SaVdtWkVSMncwVmxaSlVVOHlSMjFXUzI5VlJFWkxObTFHVEhOV1pHbHljMVprYVhKelZtUnBjbk5XWkNZamVFRTdhWEp6Vm1ScGNuTldaR2x5YzFaa2FYSnpWbVJwY25OV1pHbHljMVprYVhKelZtUnBjbk5XWkdseWMxWmtWRVpYY1ZseE4ybE5WbVI0ZUZaMWJVdDFlRll5UzNWNFZqSkxkWGhXTWlZamVFRTdTM1Y0VmpKTGRYaFdNa3QxZUZZeVMzVjRWakpMZFhoV01rdDFlRll5UzNWNFZqSkxkWGhXTWt0MWVGWXlTM1Y0VmpKTGRYaFdNa3QxZUZZeVMzVjRWakpMZFhoV01rdDFlRll5U3lZamVFRTdkWGhXTWt0MWVGWXlTM1Y0VmpKTGRYaFdNa3QxZUZZeVMzVjRWakpMZFhoV01rdDFlRll5UzNWNFZqSkxkWGhXTWt0MWVGWXlTM1Y0VmpKTGRYaFdNa3QxZUZZeVMzVjRWakpMZFNZamVFRTdlRll5UzNWNFZqSkxkWGhXTWt0MWVGWXlTM1Y0VmpKTGRYaFdNa3QxZUZZeVMzVjRWakpMZFhoV01rdDFlRll5UzNWNFZqSkxkWGhXTWt0MWVGWXlTM1Y0VmpKTGRYaFdNa3QxZUNZamVFRTdWakpMZFhoV01rdDFlRll5UzNWNFZqSkxkWGhXTWt0MWVGWXlTM1Y0VmpKTGRYaFdNa3QxZUZZeVMzVjRWakpMZFhoV01rdDFlRll5UzNWNFZqSkxkWGhXTWt0MWVGWXlTM1Y0VmlZamVFRTdNa3QxZUZZeVMzVjRWakpMZFhoV01rdDFlRll5UzNWNFZqSkxkWGhXTWt0MWVGWXlTM1Y0VmpKTGRYaFdNa3QxZUZZeVMzVjRWakpMZFhoV01rdDFlRll5UzNWNFZqSkxkWGhXTWlZamVFRTdTM1Y0VmpKTGRYaFdNa3QxZUZZeVMzVjRWakpMZFhoV01rdDFlRll5UzNWNFZqSkxkWGhXTWt0MWVGWXlTM1Y0VmpKTGRYaFdNa3QxZUZZeVMzVjRWakpMZFhoV01rdDFlRll5U3lZamVFRTdkWGhXTWt0MWVGWXlTM1Y0VmpKTGRYaFdNa3QxZUZZeVMzVjRWakpMZFhoV01rdDFlRll5UzNZdkwxbzhMM2h0Y0VkSmJXYzZhVzFoWjJVK0NpQWdJQ0FnSUNBZ0lDQWdJQ0FnSUR3dmNtUm1PbXhwUGdvZ0lDQWdJQ0FnSUNBZ0lDQThMM0prWmpwQmJIUStDaUFnSUNBZ0lDQWdJRHd2ZUcxd09sUm9kVzFpYm1GcGJITStDaUFnSUNBZ0lDQWdJRHg0YlhBNlRXVjBZV1JoZEdGRVlYUmxQakl3TWpVdE1EWXRNalZVTVRFNk1UZzZNakV0TURjNk1EQThMM2h0Y0RwTlpYUmhaR0YwWVVSaGRHVStDaUFnSUNBZ0lDQWdJRHg0YlhBNlRXOWthV1o1UkdGMFpUNHlNREkxTFRBMkxUSTFWREU0T2pFNE9qSXhXand2ZUcxd09rMXZaR2xtZVVSaGRHVStDaUFnSUNBZ0lDQWdJRHhwYkd4MWMzUnlZWFJ2Y2pwSmMwWnBiR1ZUWVhabFpGWnBZVWx1YzNSaGJuUlRZWFpsUGtaaGJITmxQQzlwYkd4MWMzUnlZWFJ2Y2pwSmMwWnBiR1ZUWVhabFpGWnBZVWx1YzNSaGJuUlRZWFpsUGdvZ0lDQWdJQ0FnSUNBOFpHTTZabTl5YldGMFBrcFFSVWNnWm1sc1pTQm1iM0p0WVhROEwyUmpPbVp2Y20xaGRENEtJQ0FnSUNBZ0lDQWdQSGh0Y0UxTk9rUmxjbWwyWldSR2NtOXRJSEprWmpwd1lYSnpaVlI1Y0dVOUlsSmxjMjkxY21ObElpOCtDaUFnSUNBZ0lDQWdJRHg0YlhCTlRUcEViMk4xYldWdWRFbEVQbmh0Y0M1a2FXUTZaR0l3T0dNNE1XRXRNMlExTXkwME0yVmlMVGczTnpVdFpEWTBOMkl4TWpVek1HTTFQQzk0YlhCTlRUcEViMk4xYldWdWRFbEVQZ29nSUNBZ0lDQWdJQ0E4ZUcxd1RVMDZTVzV6ZEdGdVkyVkpSRDU0YlhBdWFXbGtPbVJpTURoak9ERmhMVE5rTlRNdE5ETmxZaTA0TnpjMUxXUTJORGRpTVRJMU16QmpOVHd2ZUcxd1RVMDZTVzV6ZEdGdVkyVkpSRDRLSUNBZ0lDQWdJQ0FnUEhodGNFMU5Pazl5YVdkcGJtRnNSRzlqZFcxbGJuUkpSRDU0YlhBdVpHbGtPbVJpTURoak9ERmhMVE5rTlRNdE5ETmxZaTA0TnpjMUxXUTJORGRpTVRJMU16QmpOVHd2ZUcxd1RVMDZUM0pwWjJsdVlXeEViMk4xYldWdWRFbEVQZ29nSUNBZ0lDQWdJQ0E4ZUcxd1RVMDZTR2x6ZEc5eWVUNEtJQ0FnSUNBZ0lDQWdJQ0FnUEhKa1pqcFRaWEUrQ2lBZ0lDQWdJQ0FnSUNBZ0lDQWdJRHh5WkdZNmJHa2djbVJtT25CaGNuTmxWSGx3WlQwaVVtVnpiM1Z5WTJVaVBnb2dJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQThjM1JGZG5RNllXTjBhVzl1UG5OaGRtVmtQQzl6ZEVWMmREcGhZM1JwYjI0K0NpQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lEeHpkRVYyZERwcGJuTjBZVzVqWlVsRVBuaHRjQzVwYVdRNlpHSXdPR000TVdFdE0yUTFNeTAwTTJWaUxUZzNOelV0WkRZME4ySXhNalV6TUdNMVBDOXpkRVYyZERwcGJuTjBZVzVqWlVsRVBnb2dJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQThjM1JGZG5RNmQyaGxiajR5TURJMUxUQTJMVEkxVkRFeE9qRTRPakl4TFRBM09qQXdQQzl6ZEVWMmREcDNhR1Z1UGdvZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBOGMzUkZkblE2YzI5bWRIZGhjbVZCWjJWdWRENUJaRzlpWlNCSmJHeDFjM1J5WVhSdmNpQXlPUzQySUNoTllXTnBiblJ2YzJncFBDOXpkRVYyZERwemIyWjBkMkZ5WlVGblpXNTBQZ29nSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0E4YzNSRmRuUTZZMmhoYm1kbFpENHZQQzl6ZEVWMmREcGphR0Z1WjJWa1Bnb2dJQ0FnSUNBZ0lDQWdJQ0FnSUNBOEwzSmtaanBzYVQ0S0lDQWdJQ0FnSUNBZ0lDQWdQQzl5WkdZNlUyVnhQZ29nSUNBZ0lDQWdJQ0E4TDNodGNFMU5Pa2hwYzNSdmNuaytDaUFnSUNBZ0lEd3ZjbVJtT2tSbGMyTnlhWEIwYVc5dVBnb2dJQ0E4TDNKa1pqcFNSRVkrQ2p3dmVEcDRiWEJ0WlhSaFBnb2dJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdDaUFnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FLSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUFvZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0NpQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQUtJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQW9nSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnQ2lBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBS0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lBb2dJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdDaUFnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FLSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUFvZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0NpQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQUtJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQW9nSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnQ2lBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBS0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lBb2dJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdDaUFnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FLSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnSUNBZ0lDQWdJQ0FnQ2p3L2VIQmhZMnRsZENCbGJtUTlJbmNpUHo3LzRBQVFTa1pKUmdBQkFnRUFTQUJJQUFELzdRQXNVR2h2ZEc5emFHOXdJRE11TUFBNFFrbE5BKzBBQUFBQUFCQUFTQUFBQUFFQUFRQklBQUFBQVFBQi85c0FoQUFLQndjSENBY0tDQWdLRHdvSUNnOFNEUW9LRFJJVUVCQVNFQkFVRkE4UkVSRVJEeFFVRnhnYUdCY1VIeDhoSVI4ZkxTd3NMQzB5TWpJeU1qSXlNakl5QVFzS0Nnc01DdzRNREE0U0RnNE9FaFFPRGc0T0ZCa1JFUklSRVJrZ0Z4UVVGQlFYSUJ3ZUdob2FIaHdqSXlBZ0l5TXJLeWtyS3pJeU1qSXlNakl5TWpMLzNRQUVBQjcvN2dBT1FXUnZZbVVBWk1BQUFBQUIvOEFBRVFnQnpRSFlBd0FpQUFFUkFRSVJBZi9FQWFJQUFRQUJCUUVBQXdFQUFBQUFBQUFBQUFBSEFRSURCQVlGQ0FrS0N3RUJBQUVGQVFBREFRQUFBQUFBQUFBQUFBVUJBZ1FHQndNSUNRb0xFQUVBQVFJQUFRSUNQbHNBQUFBQUFBQUFBZ0VERVJJeEJCTUZCZ2NJQ1FvVUZSWVhHQmthSVNJakpDVW1KeWdwS2pJek5EVTJOemc1T2tGQ1EwUkZSa2RJU1VwUlVsTlVWVlpYV0ZsYVlXSmpaR1ZtWjJocGFuRnljM1IxZG5kNGVYcUJnb09FaFlhSGlJbUtrWktUbEpXV2w1aVptcUdpbzZTbHBxZW9xYXF4c3JPMHRiYTN1TG02d2NMRHhNWEd4OGpKeXRIUzA5VFYxdGZZMmRyaDR1UGs1ZWJuNk9ucThQSHk4L1QxOXZmNCtmb1JBUUFBQXdBQkFRT0NGd0FBQUFBQUFBQUJBZ01SSVFReFlRVUdCd2dKQ2hJVEZCVVdGeGdaR2lJakpDVW1KeWdwS2pJek5EVTJOemc1T2tGQ1EwUkZSa2RJU1VwUlVsTlVWVlpYV0ZsYVltTmtaV1puYUdscWNYSnpkSFYyZDNoNWVvR0NnNFNGaG9lSWlZcVJrcE9VbFphWG1KbWFvYUtqcEtXbXA2aXBxckd5czdTMXRyZTR1YnJCd3NQRXhjYkh5TW5LMGRMVDFOWFcxOWpaMnVIaTQrVGw1dWZvNmVydzhmTHo5UFgyOS9qNSt2L2FBQXdEQUFBQkVRSVJBRDhBbVlBQUFBQUFBQUFBQUFBQUFBQUFBQUFBRkFBQUFVd2lxcW1GVENZUXNLNFZNS21Fd3FLMkZjSmhXNFRDRmhjWVZ1RXdoWVhZVmNLekNyaEN3dXdpbUVWVXNMaFRDQXFBS0tpZ0NvQUFBQUFBQUFBQUFBQVAvOUNaZ0FBQUFBQUFBQUFBQUFBQUFBQUFBVUFBQVVGQlZWVENwaFVyVlJXd3JoVXdyYTFXMWtMb1FYMWt0eFN5c2x0WnFXVjBKV1RGR0tZSzNGTW1LV1YxNEdmRks0cHJaTlZ5WVdTOERZeFM3Rk5hbHhmU2F0bFNNalBTcXRLc05KTDZTTEsyTXJKaFZXVXF1cFZWWkdDNVZhcXFvcUFBcW9xS0FBQUFBQUFBQUFBQVAvL1JtWUFBQUFBQUFBQUFBQUFBQUFBQUFCUUFGRlZLaXFpbGFsYXJhMVVWaEFyVmJXU2xaTWNwcVdYcENWZFdUSEtiSE80d3p1cll4ZXNzak5LNHhTdXRlZDVnbmY1RmJHWjd5MFc1VzhzcmZhTXNpT1JZNjVFY2l0dkU5WVVMZzlISjZ0TDd5ODFISXEweUk1RlM4YTY4aTRQVnBlWkkzWGxSeUk1Rm1oZjVGV0V6em1vdlVqY1pZemVkQzgySVhGOElzZWVuWWJ0Skw2VmEwSnMwWkw0UmVNMHJMU3E1anBWZlNxcnpqQmNxdFZWV3FnQ2lvQUFBQUFBQUFBQUFQLy9TbVlBQUFBQUFBQUFBQUFBQUFBQUFGQUFVRlNxbFNxMnRWRllLVnFzbFZXVldHY2xJeGVrc0NVMkNkeFM1Y2F0MjZzakZrU1U3SzY1ZGExeTh4WGJ6VHUzK1JlYzB6TXAwV2U1ZjVGcnp5STVGcTNML0FDTFduZmVVWjJiSlFia3NpT1JZNjVFY2kwWlgyT3Q1Wkdka1MwSG9acU9SVnBrUnlMek1uSzB2S1hpWFhrUFdoa1J5TFp0NUVQRmhlYkZ1OHZoTThaNkQzTFY3a1czYXU4aThTemViOW02OVpabURWcFdIcjI3alloSjV0cTQzTGMzckNMQXFTV0c1R3ErbFd2R1RMR1MrREhtZ3pVcXJSanBWZlNxNTV4WEtyYVZWRkZWVkFVVkFBQUFBQUFBQUIvL1RtWUFBQUFBQUFBQUFBQUFBQUFBQlJWUUJTcXEydFJWU3RWa3FycFZZcHlXeGl2bGd0bkpyWEpycmx4cDNycXlNekpweVdWTHQxbzNyeGZ2UFB2WDNqTk1rS05GZGV2dEs3ZjVGWmR2Tk81ZWVNMHlTcFVXVzVlYTg3ckZPNHgxbTg0ek11V215U3VMSzNHT3NsdUtXMlhyQ1JteFpTYkRpakNXVmJ3dHFOeHNXN3JRakptaE5kQ0x5bmtlclp1dCt4ZHhualdwdCt4Y2U4a1VmWGtlMVp1TjIxTjVGbTQzN1Z4a3l3Uk5hRDBvVFpveWFOdWJZak42d2d3WjIzU1Mra210R2JKU2E2dzhveFo2VlhZV0drbDFKRmhiWlpjS3JIU3E2bFZMQXVGTUtxZ3FLQUtnQUFBQUEvOVNaZ0FBQUFBQUFBQUFBQUFBQUFVQUNxbGFxV1ZUQ3NyVld0V09VbHNabDBJS1NrMTdrMTA1dFM3ZGVVMVI3MDVMS3k5ZGFGKzh2djNYblg3enhtcUpHalNXWDcyTzgrOWRYWHJ1TzBydHg1Um5TbEdrcGN1TmFjeWMyS1Vsa1lzNlNRbEpiV3FsYXFMWHJDQmhNS2dMbFJSVUYxS3NzS3NWRjhWMHJ5bnR6YnRTYjFtVHo3ZFczYXF5cWNxT3RvamIzcVdadDYxY2VWYW0yN2R4bTA1RUxYbXQ3MUxkeG5qY2ViQzZ6eHVzaUZOSFR6UFJqY1pJM0hueHVzc2JxdDVieGpNOUNOeGZHYlJqZFpZM1ZzWkZMeE4yazE5Sk5TTnhrak5aR1ZXeTJhVlhVcXcwa3VwSlpHQ3NJc2lxMmxWY0tpcXFxZ29xcUFBQUQvOVdaZ0FBQUFBQUFBQUFBQUFBVUFCU3RWSXhDdFZsYWtxc2NwUEthZXd2aEJXVW1HY3ljMnRjdU1hZXJZZTBraWwyNDBiMTNIWDNyclF2M2NkaXpWbWRScE1kKzY4Ni9kWkw5MW9YcmkyOHl5bEtOSmp1M0dwT2ErNU5yeXFyQ0tRcHlXRkpWV1ZxcldxMWM5NFFGQUZ3QUFxb3JRZ3BGZFJmRlpSa2pSNnlTMlhoVm1zUVo3Ylp0MWEwR3hDcVFvMDBSYlRWdDdidHliTUp0S01tV00wbFNwSUt2VnRXOUc0eTB1dENseGZTNnlZVW1CUFVlakc4eVJ2UE5wZFh4dkt4cFBLTlI2a2J6TkM4OHFON2tXYUY3a1ZrMUpTOGIxbzNXYU54NWNMelloZGVFMU5mQ2Q2VWJqTEdiUWhkWjRYSGpOSTlJVE55a2w5S3RhTTJXTW5sR1ZmQ0xOU3FxeWxWMUtyTEM1VlZRVVZWQUIvL1dtWUFBQUFBQUFBQUFBQUFCUUZCU3EydFZhMVk1VmVjODFoZENDa3BNRTVycHlhMDVzS3RWc1BlU1V1VGFsMjR1dVRhZDI0amF0ZGwwNUZsNjQ4KzljeDJhOU5vM3A0N3d2TnN4U0ZHUmd2VGFWMmJOZGsxTGxYdkpHeWtxVXJIT1RGV3E2VldPckpsWmNzRktxS3FMbDRBcUFxQUswS1VYVW91bGhaZWMwMWdwUmxqUmJHakpHak1vMDdLUHRvcTJJUlpJc3NXT0srbFV2UW8yNUEyMVY3ZXpVcXVwSmh3cTRwSlU2U0ZyVmJNV2ZGbVRHdldaaTJSQ214SnAyMVM2dXBkYWVURmFYRmJ5M2xHZHZ4dk0wTDNJdk1wZFpZWFZrMU12RzlhRjVzMjd6eDRYV3pidlBDZWt2bG5leGJ1OGkycmQxNDl1OXlMYnQzV05QVGU4czcxWVhHZUUzblc3amF0ellzOGoybG1ic1pNbEt0YUVtV05YaE5CNndpelVWV1VxdVdMbFZWQlJWLy9YbVlBQUFBQUFBQUFBQUFGQUZLcXJhcll4Vmd0bFZobkpmS3JCT1RGcXoySVBTV0RIY2sxYmsyVzVKcTNKSW0yaXJiMlhUbFlyazJwZGt5M0pOVzVWRjFLbHF6S2NyQmRrMHJ0VzFkcTA3cXRPYXpGbjBvTlM3VnJUcTJialZtejZVV2ZUWXBNZFdTU3lyTGxaRUZvcUxseWlwZ1Z3Q2xsVEFyU2l1QmRTaTZFTEt5YWF3cFNpNmxGYVVYVW95cVZPeXc2MWFFSUZLTWxLS1VvdW9sTFo2TnV0RUpiVmJSYjdWZFJkaFdHRkwwYVZoQlcwVjdNWXI4S21LV1lWS3lac3NpTm5xV1YxWktWa3NySmJpbnJDVjR4bVpNV1l0aXhSaWxid3ZPTXpQU2ErTnhxMGt1cE5TTXFsNG05QzQyTGQxNTBiak5DNDhwcEY4Sm5xMjdyYnRYWGtXN2pidFhXTlVwdmFTZDdOcTYzTFZ4NDltNjNyVnhoVktiSmttZXBibTJJU2VmYW0yN2NtSlBLeUpZdHVOVjlLc01hc2xLdkNNSHJDTElLVUZpNS8vOUNaZ0FBQUFBQUFBQUFBRkZWQVVxdGt1cXNrODU0cm9NVTZ0ZTVWbm5WcTNLc0N2TmFQZVNEQmNrMUxrbWU1VnEzS29TMmllM3N5bkJoblZyVFo1MVlKbzJhYTFaY2tHdGNhdHlqYm5ScjNJdlduTXk2Y1dqY28xcDBidHlMWG5CSVVwMmJUbWFzcUxLMFo1UldWaXk1WjN2Q1ppd0dCa3hCaVY5NGwxNGxtQldrV1NrRjFJTG9Sc3ZPYXBDREhTSzZrV1NrRmNTeXFVbGxpVmE4SVpPc3BGV2xGK0pNQ1Z0bm9XNUVXMDIxVysxVUNxMnRVeFFvMkVEYlJiUlpzMnF1RlRDdHJWU3RVaEpKWVJkU3JaWFZrdHJWYldxbGF2YUVySGpNdXJWYldxbUZUQ3VzTEl4VndxWVZNSXJZVzJWY0t0SkxNS3BZVXNzbEpNc0o2RzFzSytNdERvcEdWV0VXL2JtMnJWeDUwSk5pM05qenlQV1daNnRtNDM3TnpHZVBhdU42emN4bUhWa1pNa3oyTE0yN2FtOHF6TnZXWnNDcEt5cEpub3drelJxMWJjbXhDckVtZ3lKWXMxRlZ0S3F2SmUvL1JtWUFBQUFBQUFBQUFBQlJWUUZLc2NtU3JISjVUcm9NTTJyY2JNMnJjUnR0R1RzaW0xYmxXcmNiTnhxM0VIYlJrN05wc0UyR1ZHYVRIS2lPbWphc21WZ2xSZ25GdFNveFNpdWttc1BlV1pwVGd3VGczNVFZcFcyWFRxc2lTZG9TdHJLMjI5VzBzcmFaTXRaN1FxdFBKWmt0dDVLTWx2V0ZXeXBHczFxVzExSU0rU3pFTXVqR3pGaTFiYUxHVHNPSU1TeTFvc3JSTTJ5MDdOaEUyMFcxMisxWTYwV1ZYeVk1VlQxczlHM0lXMmkybXpadFZ0YXJLMVZsVlpXcVRweVdFWlVxMlN0Vk1LbGFxWVh2Q0RIak1yV3FtRlRDTHJDeXlZVkFWVXNnQW9BQUt4cm9haFRIQm5qVm50eWEwYXMwS3ZLYUQwaEZ2V3BONnpMR2ViYXEzYk1zWmkxSVBlU0wxYkVub1daUEtzU2VqWXFqNnNHWFRpOUsxVnN3cTA3VlczYnF3WjRNcVdMWWlxdGl1ZUVYby85S1pnQUFBQUFBQUFBQUFGRlZBVXFza3ZxdGs4NTRMb05lZEd0Y28yNTBhMXlpUHRvbHRIdkpGcFhLTlc1UnUzSXRXNUZDVzBTMjltVTR0U1ZHT3RHZWRHS3RFWlBMYXNtV0xGV2kyc1dXdEZ1QjVQU0VXR3NWbFlOakVtSWVrc3k2RTdWcmJXMXROdkVLVmc5Wlo0cTNtMkdwa3BiVzIyNndXU2d5S2M4Ykx4cVY3RUxlMWF3V1ZvMkpVWUpwZTJXMWpCR1cwVzAyKzFZcE1VcXNrNnNNcXRsdGpsaGFJYXZiUkdPVHJKVllwVlh5cXhTcW5xRUlXSU1DZXJHS3l0VmxhcnFyS3M2V0R3akVGQjZMYklBS0FBQUFBQUJUSENnTWxHV0RGUmtnc21YUWJWcXJkczF4bWpiYnRuYUdOVWU4ajBiRlhvMks0enpyRDBiRzBJK3F5NmIwTExjdHRPeTI3YVBxTXVSc1JYTFlybmhGNndmL1RtWUFBQUFBQUFBQUFBQlJVQlJiVmNwVmJOQldEREtqQk9MWmxSaW5GaVZaTEwxbGkwYmtXdGNpMzdrV3RjZ2liYUtWdlpWT1pvVGl4U2kzSndZSlFSVldreVpabXRXSmdaYXhXNGxpUmtlbDRsbUpNU3Z3R0JTOEsyTTYzRXFZbGt3R0JmTEs4cHFqREtMRktMWnJGaW5GazA0V3JGcTFXcE9qV3VVYmx5TFd1UlM5c3NiRVlJdTJpZU5xMUpzRW14Y28xNTBiSmJIVXR5S3FUUnNzVW1PVEpKanFucUU5cEI0UmlzcXNxdnF0cWtKSXFMUlZSNndVQUFBQUFBQUFDbU9GTWNHU2pMQmlpelFXVEw0TmkwM2JOTVpwMnFONnpUR1l0U0wya2I5aWowYkZNWm9XS1BSc1V4a2ZWaXpLYmRzMGJsdHEycU51M1JnVkdWSXpSWHJZcm1QRjZ3Zi9VbVlBQUFBQUFBQUFBQUFBRkNvS0N5dEdPVVdhdEZ0YVBPZVd5dWhGcXppd1RnM1pSWVpRWVZXbFplMHN6Um5iWUpXMi9PRERLMmphdHM5d1pFdFJveWd4MWkyNXdZWlJZTTlCZmVZd1Zvb3ZsUlpWNHhwV0huTlZWTUNtRmRSUzhGaDR4cVdWdGFNY29zMkJTdEhwTGFQR2VObHFUaTFia0cvT0xYdVFadEdleEZoVm9QT3VSYTA0dCs1QnEzSXB1Mld0YmtkVmxhY3FNVXFOaWRHR1ZHdzJ6VmJjeG9zVlZ0YU1sYUxhMFMxS2V6QmF4aTZ0Rk1ESmhGVmFLNERBdnNxS0N1QlRBQUdBd0FCZ01BQlRITUNzYWFIUUdTTkdhRkZrYU0xdWp5bWk5SVFiRnFqZXMwYWxxTGZzUnhtSlZpOTVJTjJ4UjZObWpSc1J4bm8yYUkrckZtVTROdTFSdHdvMXJWRzFDakJuaXlaV1dLNVNLcnhpOVgvL1ZtWUFBQUFBQUFBQUFBQUFCUlVCUlN0RlJTTUZWbGFNY29zMkJiV2p6bWtzcXdpMTVRWVp3YmxZc1Vvc2FlalpYd25hTTROYTVGdjNJdFM3UmlWTFoxSnFyVG13MXF6WFdyT1REbm9QQ2FzdXhTNmttdmkxMUpzYWFuWVd3ck5tbFJpak5kU1R6dkRZWDNqaEVsUmd1VVpxMVlwMWVzbHBGNVZJd2kxTGtXbmRpM3JqVXVwSzJlZU1MREFyUWFWeWpCS2padU5hYWR0bHEyNWd6eFk2cmNDNnFpYW8xYlI1MlZNQmlWOUtMcVJaMGxWZkJoeEttSmJPSU1sdmFGUmRZYTJKcXBpYXRySlNtU3FycnhsNFd0aVRFdGpKVlRKVlZieHdMd3RiRW1KYkdTcW1TcWw0NEY0V0RFMVhRam9xak5rcXErRnJSVkZJemtKVkl3WjdjRjBiYlBidHZHYWQ2eXlxMm9OK3pIR1liVnR1MllNU3BPOTVKV3pZaTM3TVd0WmczclVXQlZtWmNrR3hibzJJVVliZEd4R2pEbml5SllMNkxsS0t2SmUvLzFwbUFBQUFBQUFBQUFBQUFBQUFVVkFVVXdLaWd0clJqbFJscXNrdGpLUmkxYmxHbGVvMzdsR2pmZVUwandxVFBQdmJTMHJrbTVmMmw1MTZyRXFVMkZVcVdGdFpsTGpYblBRMXVUR0pQU2VVSzFxM28zRjlMalFqZFpLWFdOTlNlMHRkdVZ1TEpUWU1tclpYRklVMTBheXR5VFZ1Vlh6dU5lNU5sMG9XR0pWcU1WeXJYblZsbkpyeXFsS0UxaXd3cDUxdFNpbGFsRXJTcXZLRXpMR2pMR0xIQnNXNHMyU3M5cElxeGd2cGJaSVFiRWJUM2hXWk1zTExWcFo1QlhKRGRwWlgwc0w0VlhyQ1I1MlNESkhJUFJ5UVpJNUJXODVXOHQ1MlNPUU0wL0lQUnlSeUJrZ3ZPTHkzbjB5SDVCZEd3MzhrTHFXT1FValdJVTJuR3l6UXRObU5qa0dhRm5rSG5OVlh3a1lyZHB1V3JhdHUwMmJkdGp6MUh0TEl1dFFiZHVLeTNCc3dpeEo1bVJMQmZDak5HaXlOR1dsR1BORjZ3Z3VvQ3F4Yy8vOWVaZ0FBQUFBQUFBQUFBQUFBQUFBRkZRRktySkw2ckpDa1d2Y2FOL2FXL2NhVitpeU1HTlVlVmtSdEx6YjlYcVpFVXgzbDVFVXgzalBLamEwV2pja3hWbXV1dGFVbU5OSXdwcDdFV2VseGZTNjA4V3JTNDhacWFzS3pjeWFWdXRUSmhreGJlV3V2UFo1WEdHYzJPdHhaS2IwbGtzUEtlclpWbkpobFZXVW1PdFdWSmFNZWFkWEN1aXg0VjhXVkpQWVd3bVo3YmJ0VWExcWpkczBaTWxWbFVvdG0xQnQyN1RIWmhqTisxYmU4dFZJVW9XVmtiTEpTdzJZV21hTmw2UXFzdVdSbzVJNUJYSkhJTitsbFhKS3Q1cSs4dDUyU09RVnlROURKSmtrdk5MeTJoa2hXbGprRzlrbGRTeXBlYVhsdEtsbmtHU05sdDB0THFXbHNhcTZFakJDMHp3dHNrYmJMR0R5bW5Yd2xXd2d6UmlSaXlVaThacG5wQ0JHaStsQ2xGVmtZcjRLMEFXcXYvMEptQUFBQUFBQUFBQUFBQUFBQUFBQUJSYkpjdHFLUllMbEduZW8zcDBhdDZLMkx3cVFlVGtSSEhlVmtSRjdXUkVjZDVXUk1NZDV6UVJ0ZVY1RjZtTzA1dlF2eHgyaGRvOG93UmRXMFlLeVV4YWtsbGFySXlzZU16Sml6RnNPS01VdHZDWGpaS3pVckpqeFNtRldFcTJNNjZ0Vk1LM0NMNExieExxTWtHT2pOQ2owaEZkSzJMVkhvV0l0T3pGNk9ROGNaNlN6TXlqQnZXSVl6MGJNR3BrUERHZWxaZzlvVEpXakt5MjdiUEcycmJob1RZakJmQ2RueVNzTkxaa3RzVWdyaUZieHI3d3RmSlprdHNZZ3hCZU5XOExYeVdya3RueEN1Skx4bDRXQ2x0ZFNETGlWY1NwZUpXOExIU0M2a1YrSlhZRnNabGJDMmtWMUtLNEJiWlZGUVVWRlFCLzlHWmdBQUFBQUFBQUFBQUFBQUFBQUFBVVVxcVZCaWxScjNZdHFWR0c1UlNMeW5nOHkvREhlWmtSYngzdFhvWTd6c2lMYXlNR0RXa2VGa1JieDNuWG9QYXlJdDQ3emI5dkhlY1lJcXRJOHU1RmhrM0xzR3RPS3lNR0JQQ3d3MVV3cnEwV3FXSGxFVUFVRmFGS0xxVVZWZ3VqUm50eFk0UmJkcUdNckI3U1NzOWlEMDhoNE5TeGJlcGtQYmVrRWhRa2JtUThNWjZObURWc1F4bm9Xb3ZTQ1dveXMxdUxQR0t5RkdXbEYxbG1Td01DdUJYQXFyWlhyY0JnWEJaRnVBd0xnc2kzQXJnVkFVd0tnb3FBcUNpb0FBQS85S1pnQUFBQUFBQUFBQUFBQUFBQUFBQUZGVkFVclJpblJtcXNsUVd4ZzA3c0dsZnR2VG5GcTNZTFlzZXBKWmVKa1JheDNtWDdPTzkrL2FlZGZzckl3UnRhazhHOWFhZHkyOW0vWmFOMjBzakJHMWFielpRWTZ4Yms3YkRLMnRZczBqQmdNRExpQ2tGRnQ0VmxJc2tZTG8yMmVGcFZmTElwYnR0MnphVXRXbTlZczR5NkVHVlNwc21ROW5HZW5rUGFZYkZsNk5tMnZoQkowYWJOWnQ0emR0eFlyVUcxQ0srQ1JweTJGOGFMNlVVcFJjdVpFSUFxQ3FncUFvS2dBQUFBQUFBQUFBUC85T1pnQUFBQUFBQUFBQUFBQUFBQUFBQUFBVVVyUlVCaWxSZ3VRYlZhTWNvcVBPYUR6N3R0b1hyTDJMa0dwZHRMWXdZdFNuWmVIZXNOQzdZZS9kc3RLN1k1QmJHREFxMFhoWExEWGxaZXpjeUg1QnJ6eUg1QlpZWVU5RjVkYkpTeTlHdVEvSUZNaCtRTER6dkphVUxMWnQyR3pESWZrR3pieUg1QldFSHJKUlliTmprRy9aczR5KzFZNUJ1V3JQSUxvUVp0S2lXYlRldFcxdHEwMm9RWHdnejZkT3d1aEZtalJTTVY5S0tzcVdDdEZSVlZlQUFBQUFBQUFBQUFBQUFBQS8vMUptQUFBQUFBQUFBQUFBQUFBQUFBQUFBQVVWQVVxdHJSY3BVVVlaUllaMjIzV2pIS0tpeWFXeTgrNWFhdHl3OVdVR0dkcFNNR1BQVHN2SG5rUHlEQkxJZmtIc1Nzc1VySElMYkRIbW9QSXJrTnlDdE1odVFlcFhJZmtDbGprQ3c4N3lHaERJZmtHZTNrUHlEY2pZNUJsalpMRDFsb3NGdXp5RFp0Mm1TRnBtakJkQ0RJa3AyRnNJTTBZcXhpdnBSVjd5eWxLTGdWWGlvQ29BQUFBQUFBQUFBQUFBQUFELy8xWm1BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFVVkFVVzFvdUJSanJGWldETmdVclFVaksxcTIxbGJUYXJGVEVLV0ZrWkdya29wYWJXSU1RV0ZMd05lbHBmUzJ6WWxXa1N3ckNSWlNDK2tWYVVWd0tyNFFLVVZBWENvQUFBQUFBQUFBQUFBQUFBQUFBQS85YVpnQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUZGUUZCVUJUQXBnVkFVd0dCVUZGTUN1QUJVRlFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBSC8vWG1ZQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFILy8wSm1BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUIvLzlHWmdBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQWYvL1NtWUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBSC8vMDVtQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFCLy85az0iIHdpZHRoPSI0NzIiIGhlaWdodD0iNDYxIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMTg3LjIgLTk1LjgxKSIvPjxnIHN0eWxlPSJjbGlwLXBhdGg6dXJsKCNjbGlwcGF0aC0xKSI+PHBhdGggZD0iTS0zMjEuOTggOGgyMjEuOTZ2MjIxLjk2aC0yMjEuOTZ6IiBzdHlsZT0iZmlsbDp1cmwoI3JhZGlhbC1ncmFkaWVudCkiLz48L2c+PHBhdGggZD0iTTE2NC45MyA4Ni42OGMtMTMuNTYtNS44NC0yNS40Mi0xMy44NC0zNS42LTI0LjAxLTEwLjE3LTEwLjE3LTE4LjE4LTIyLjA0LTI0LjAxLTM1LjYtMi4yMy01LjE5LTQuMDQtMTAuNTQtNS40Mi0xNi4wMkM5OS40NSA5LjI2IDk3Ljg1IDggOTYgOHMtMy40NSAxLjI2LTMuOSAzLjA1Yy0xLjM4IDUuNDgtMy4xOCAxMC44MS01LjQyIDE2LjAyLTUuODQgMTMuNTYtMTMuODQgMjUuNDMtMjQuMDEgMzUuNi0xMC4xNyAxMC4xNi0yMi4wNCAxOC4xNy0zNS42IDI0LjAxLTUuMTkgMi4yMy0xMC41NCA0LjA0LTE2LjAyIDUuNDJDOS4yNiA5Mi41NSA4IDk0LjE1IDggOTZzMS4yNiAzLjQ1IDMuMDUgMy45YzUuNDggMS4zOCAxMC44MSAzLjE4IDE2LjAyIDUuNDIgMTMuNTYgNS44NCAyNS40MiAxMy44NCAzNS42IDI0LjAxIDEwLjE3IDEwLjE3IDE4LjE4IDIyLjA0IDI0LjAxIDM1LjYgMi4yNCA1LjIgNC4wNCAxMC41NCA1LjQyIDE2LjAyQTQuMDMgNC4wMyAwIDAgMCA5NiAxODRjMS44NSAwIDMuNDUtMS4yNiAzLjktMy4wNSAxLjM4LTUuNDggMy4xOC0xMC44MSA1LjQyLTE2LjAyIDUuODQtMTMuNTYgMTMuODQtMjUuNDIgMjQuMDEtMzUuNiAxMC4xNy0xMC4xNyAyMi4wNC0xOC4xOCAzNS42LTI0LjAxIDUuMi0yLjI0IDEwLjU0LTQuMDQgMTYuMDItNS40MkE0LjAzIDQuMDMgMCAwIDAgMTg0IDk2YzAtMS44NS0xLjI2LTMuNDUtMy4wNS0zLjktNS40OC0xLjM4LTEwLjgxLTMuMTgtMTYuMDItNS40MiIgY2xhc3M9InN0MCIvPjwvZz48L3N2Zz4="></i><b>Gemini</b></span><em>and<br>more</em></div>
+          <ul class="opt__rows">
+            <li><b>Grok</b><span>Your everyday assistant.</span></li>
+            <li><b>Grok Build</b><span>An agent that writes code and creates things.</span></li>
+            <li><b>Grok Bot</b><span>AI teammates that work in your tools.</span></li>
+          </ul>
+          <p class="opt__adv"><strong>Advantage:</strong> New models come out all the time, and not always from the same company. Grok Build gives you access to all of them, so you can switch with no interruption.</p>
+        </article>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- Step 1 · Pick the right tools: why the contract matters -->
+  <section class="page" id="tools-contract" data-short="Get an Enterprise Contract" data-chapter="1 · Pick the right tools" data-stops="0">
+    <div class="stage"><div class="frame">
+      <header class="head head--wide">
+        <p class="label">Step 1 · Pick the right tools</p>
+        <h2>Either way, get an enterprise contract.</h2>
+        <p class="sub">On an enterprise contract, the AI company doesn&#8217;t keep what you send it. On a personal plan, it does.</p>
+      </header>
+      <div class="ent">
+        <svg class="ent-roads" viewBox="0 0 800 554" aria-hidden="true">
+          <path class="open" d="M14 182H770"/>
+          <path class="open-tip" d="M770 182h14m-12-11l12 11-12 11"/>
+          <rect class="tunnel" x="14" y="359" width="772" height="100" rx="50"/>
+          <path class="ent-lane" d="M60 409H730m-12-10l12 10-12 10"/>
+        </svg>
+        <p class="ent-tag ent-tag--open"><svg><use href="#i-person"/></svg>Personal plan</p>
+        <p class="ent-tag ent-tag--safe"><svg><use href="#i-shield"/></svg>Enterprise contract or trial</p>
+        <div class="ent-run ent-run--open" aria-hidden="true"><i style="left:400px;--dx:230px"><svg><use href="#i-doc"/></svg></i><i style="left:630px;--dx:230px"><svg><use href="#i-doc"/></svg></i><i style="left:860px;--dx:230px"><svg><use href="#i-doc"/></svg></i></div>
+        <div class="ent-run ent-run--out" aria-hidden="true"><i style="left:400px;--dx:230px"><svg><use href="#i-doc"/></svg></i><i style="left:630px;--dx:230px"><svg><use href="#i-doc"/></svg></i><i style="left:860px;--dx:230px"><svg><use href="#i-doc"/></svg></i></div>
+        <article class="ent-co card">
+          <h3>Your company</h3>
+          <p>What your people send to AI every day:</p>
+          <ul>
+            <li><svg><use href="#i-data"/></svg>Data</li>
+            <li><svg><use href="#i-doc"/></svg>Contracts</li>
+            <li><svg><use href="#i-doc"/></svg>Financials</li>
+            <li><svg><use href="#i-doc"/></svg>Customer records</li>
+          </ul>
+          <p class="ent-more">and more</p>
+        </article>
+        <article class="ent-ai card">
+          <div class="ent-ai__top"><h3>The AI company</h3><i><svg viewBox="0 0 125 125" role="img" aria-label="Claude"><path d="M54.375 118.75L56.125 111L58.125 101L59.75 93L61.25 83.125L62.125 79.875L62 79.625L61.375 79.75L53.875 90L42.5 105.375L33.5 114.875L31.375 115.75L27.625 113.875L28 110.375L30.125 107.375L42.5 91.5L50 81.625L54.875 76L54.75 75.25H54.5L21.5 96.75L15.625 97.5L13 95.125L13.375 91.25L14.625 90L24.5 83.125L49.125 69.375L49.5 68.125L49.125 67.5H47.875L43.75 67.25L29.75 66.875L17.625 66.375L5.75 65.75L2.75 65.125L0 61.375L0.25 59.5L2.75 57.875L6.375 58.125L14.25 58.75L26.125 59.5L34.75 60L47.5 61.375H49.5L49.75 60.5L49.125 60L48.625 59.5L36.25 51.25L23 42.5L16 37.375L12.25 34.75L10.375 32.375L9.625 27.125L13 23.375L17.625 23.75L18.75 24L23.375 27.625L33.25 35.25L46.25 44.875L48.125 46.375L49 45.875V45.5L48.125 44.125L41.125 31.375L33.625 18.375L30.25 13L29.375 9.75C29.0417 8.625 28.875 7.375 28.875 6L32.75 0.750006L34.875 0L40.125 0.750006L42.25 2.625L45.5 10L50.625 21.625L58.75 37.375L61.125 42.125L62.375 46.375L62.875 47.75H63.75V47L64.375 38L65.625 27.125L66.875 13.125L67.25 9.125L69.25 4.375L73.125 1.87501L76.125 3.25L78.625 6.875L78.25 9.125L76.875 18.75L73.875 33.875L72 44.125H73.125L74.375 42.75L79.5 36L88.125 25.25L91.875 21L96.375 16.25L99.25 14H104.625L108.5 19.875L106.75 26L101.25 33L96.625 38.875L90 47.75L86 54.875L86.375 55.375H87.25L102.125 52.125L110.25 50.75L119.75 49.125L124.125 51.125L124.625 53.125L122.875 57.375L112.625 59.875L100.625 62.25L82.75 66.5L82.5 66.625L82.75 67L90.75 67.75L94.25 68H102.75L118.5 69.125L122.625 71.875L125 75.125L124.625 77.75L118.25 80.875L109.75 78.875L89.75 74.125L83 72.5H82V73L87.75 78.625L98.125 88L111.25 100.125L111.875 103.125L110.25 105.625L108.5 105.375L97 96.625L92.5 92.75L82.5 84.375H81.875V85.25L84.125 88.625L96.375 107L97 112.625L96.125 114.375L92.875 115.5L89.5 114.875L82.25 104.875L74.875 93.5L68.875 83.375L68.25 83.875L64.625 121.625L63 123.5L59.25 125L56.125 122.625L54.375 118.75Z" fill="#D97757"></path></svg></i><i><svg viewBox="0 0 34 32" fill="none" role="img" aria-label="Grok Build" style="color:#000"><path d="M13.374 20.5407L24.4555 12.3506C24.9988 11.9491 25.7753 12.1057 26.0342 12.7294C27.3966 16.0185 26.7879 19.9712 24.0772 22.6851C21.3666 25.3989 17.595 25.9941 14.1477 24.6386L10.3818 26.3843C15.7832 30.0806 22.3422 29.1665 26.4409 25.0601C29.692 21.8051 30.6989 17.3683 29.7574 13.3673L29.7659 13.3758C28.4006 7.49809 30.1016 5.14871 33.5859 0.344576C33.6683 0.230667 33.7508 0.116757 33.8333 0L29.2482 4.59055V4.57631L13.3712 20.5436" fill="currentColor"></path><path d="M11.0867 22.5312C7.20979 18.8234 7.87821 13.0852 11.1862 9.77618C13.6323 7.3271 17.64 6.32755 21.1385 7.79698L24.8959 6.05986C24.219 5.57005 23.3514 5.04322 22.3559 4.67301C17.8562 2.81914 12.469 3.7418 8.81115 7.40114C5.29271 10.9238 4.18626 16.3402 6.08628 20.9621C7.5056 24.4164 5.17893 26.8597 2.8352 29.3259C2.00465 30.2001 1.17126 31.0744 0.5 31.9999L11.0838 22.534" fill="currentColor"></path></svg></i></div>
+          <div class="ent-zone ent-zone--kept"><span class="ent-pile" aria-hidden="true"><i><svg><use href="#i-doc"/></svg></i><i><svg><use href="#i-doc"/></svg></i><i><svg><use href="#i-doc"/></svg></i><i><svg><use href="#i-doc"/></svg></i></span><strong>They keep a copy.</strong>It can be used to train AI, and each employee decides, not you.</div>
+          <div class="ent-zone ent-zone--none"><span class="ent-shelf" aria-hidden="true"><svg><use href="#i-check"/></svg><i class="ent-f"><svg><use href="#i-doc"/></svg></i><i class="ent-t"><svg><use href="#i-trash"/></svg></i></span><strong>They keep nothing.</strong>Once you have your answer, your files are deleted.<b class="ent-zdr"><svg><use href="#i-shield"/></svg>Zero data retention (ZDR)</b></div>
+        </article>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- Step 2 · Security and governance: the guardrails -->
+  <section class="page" id="guardrails" data-short="Guardrails" data-chapter="2 · Security and governance" data-stops="0">
+    <div class="stage"><div class="frame">
+      <header class="head head--wide">
+        <p class="label">Step 2 · Get security and governance right</p>
+        <h2>Guardrails are what let you go fast.</h2>
+        <p class="sub">Put these five in place first, and your people can use AI without putting the company at risk.</p>
+      </header>
+      <div class="grail">
+        <ul class="grail__posts">
+          <li style="--i:0"><div class="grail__sign"><span class="icon"><svg><use href="#i-shield"/></svg></span><b>An AI committee approves every tool</b><p>IT and security decide which tools are allowed and set them up safely.</p></div></li>
+          <li style="--i:1"><div class="grail__sign"><span class="icon"><svg><use href="#i-lock"/></svg></span><b>Your data stays private</b><p>With an enterprise contract, the AI company keeps nothing.</p></div></li>
+          <li style="--i:2"><div class="grail__sign"><span class="icon"><svg><use href="#i-person"/></svg></span><b>A person makes the final call</b><p>AI helps you go faster. Your people still own the accountability.</p></div></li>
+          <li style="--i:3"><div class="grail__sign"><span class="icon"><svg><use href="#i-learn"/></svg></span><b>Your people are trained to use it safely</b><p>Everyone learns what is safe to share with AI and what is not.</p></div></li>
+          <li style="--i:4"><div class="grail__sign"><span class="icon"><svg><use href="#i-chat"/></svg></span><b>Customer-facing AI is reviewed first</b><p>AI that talks to your customers gets a legal check before it goes live.</p></div></li>
+        </ul>
+        <svg class="grail__rail grail__rail--top" viewBox="0 0 1600 34" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="grail-steel" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#5f8fb8"/><stop offset="0.18" stop-color="#e9f3fc"/><stop offset="0.36" stop-color="#7aa6cc"/>
+              <stop offset="0.5" stop-color="#d7e8f7"/><stop offset="0.66" stop-color="#6f9cc4"/><stop offset="0.84" stop-color="#cfe3f5"/><stop offset="1" stop-color="#2f6696"/>
+            </linearGradient>
+            <linearGradient id="grail-shine" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+            </linearGradient>
+            <clipPath id="grail-clip"><rect x="0" y="2" width="1600" height="30" rx="10"/></clipPath>
+          </defs>
+          <rect x="0" y="2" width="1600" height="30" rx="10" fill="url(#grail-steel)"/>
+          <g clip-path="url(#grail-clip)"><rect class="grail__glint" x="-260" y="0" width="260" height="34" fill="url(#grail-shine)"/></g>
+          <rect x="0" y="2" width="1600" height="30" rx="10" fill="none" stroke="#004879" stroke-width="2.5"/>
+        </svg>
+        <div class="grail__way">
+          <div class="grail__arrows" aria-hidden="true"><span style="left:60px;top:30px"><svg><use href="#i-arrow"/></svg></span><span style="left:180px;top:30px"><svg><use href="#i-arrow"/></svg></span><span style="left:300px;top:30px"><svg><use href="#i-arrow"/></svg></span><span style="left:420px;top:30px"><svg><use href="#i-arrow"/></svg></span><span style="left:540px;top:30px"><svg><use href="#i-arrow"/></svg></span><span style="left:660px;top:30px"><svg><use href="#i-arrow"/></svg></span><span style="left:780px;top:30px"><svg><use href="#i-arrow"/></svg></span><span style="left:900px;top:30px"><svg><use href="#i-arrow"/></svg></span><span style="left:1020px;top:30px"><svg><use href="#i-arrow"/></svg></span><span style="left:1140px;top:30px"><svg><use href="#i-arrow"/></svg></span><span style="left:1260px;top:30px"><svg><use href="#i-arrow"/></svg></span><span style="left:1380px;top:30px"><svg><use href="#i-arrow"/></svg></span><span style="left:1500px;top:30px"><svg><use href="#i-arrow"/></svg></span><span style="left:1620px;top:30px"><svg><use href="#i-arrow"/></svg></span><span style="left:120px;top:89px"><svg><use href="#i-arrow"/></svg></span><span style="left:240px;top:89px"><svg><use href="#i-arrow"/></svg></span><span style="left:360px;top:89px"><svg><use href="#i-arrow"/></svg></span><span style="left:480px;top:89px"><svg><use href="#i-arrow"/></svg></span><span style="left:600px;top:89px"><svg><use href="#i-arrow"/></svg></span><span style="left:720px;top:89px"><svg><use href="#i-arrow"/></svg></span><span style="left:840px;top:89px"><svg><use href="#i-arrow"/></svg></span><span style="left:960px;top:89px"><svg><use href="#i-arrow"/></svg></span><span style="left:1080px;top:89px"><svg><use href="#i-arrow"/></svg></span><span style="left:1200px;top:89px"><svg><use href="#i-arrow"/></svg></span><span style="left:1320px;top:89px"><svg><use href="#i-arrow"/></svg></span><span style="left:1440px;top:89px"><svg><use href="#i-arrow"/></svg></span><span style="left:1560px;top:89px"><svg><use href="#i-arrow"/></svg></span><span style="left:1680px;top:89px"><svg><use href="#i-arrow"/></svg></span><span style="left:60px;top:148px"><svg><use href="#i-arrow"/></svg></span><span style="left:180px;top:148px"><svg><use href="#i-arrow"/></svg></span><span style="left:300px;top:148px"><svg><use href="#i-arrow"/></svg></span><span style="left:420px;top:148px"><svg><use href="#i-arrow"/></svg></span><span style="left:540px;top:148px"><svg><use href="#i-arrow"/></svg></span><span style="left:660px;top:148px"><svg><use href="#i-arrow"/></svg></span><span style="left:780px;top:148px"><svg><use href="#i-arrow"/></svg></span><span style="left:900px;top:148px"><svg><use href="#i-arrow"/></svg></span><span style="left:1020px;top:148px"><svg><use href="#i-arrow"/></svg></span><span style="left:1140px;top:148px"><svg><use href="#i-arrow"/></svg></span><span style="left:1260px;top:148px"><svg><use href="#i-arrow"/></svg></span><span style="left:1380px;top:148px"><svg><use href="#i-arrow"/></svg></span><span style="left:1500px;top:148px"><svg><use href="#i-arrow"/></svg></span><span style="left:1620px;top:148px"><svg><use href="#i-arrow"/></svg></span></div>
+          <span class="grail__tag">Your AI work</span>
+        </div>
+        <svg class="grail__rail grail__rail--bottom" viewBox="0 0 1600 34" preserveAspectRatio="none" aria-hidden="true">
+          <rect x="0" y="2" width="1600" height="30" rx="10" fill="url(#grail-steel)"/>
+          <rect x="0" y="2" width="1600" height="30" rx="10" fill="none" stroke="#004879" stroke-width="2.5"/>
+        </svg>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- Step 3 · Learn to work with AI: make it work your way -->
+  <section class="page" id="learn-way" data-short="Make AI Work Your Way" data-chapter="3 · Learn to work with AI" data-stops="0">
+    <div class="stage"><div class="frame">
+      <header class="head head--wide">
+        <p class="label">Step 3 · Learn to work with AI</p>
+        <h2>Make AI work your way.</h2>
+        <p class="sub">Out of the box, AI is generic. Everything you teach it makes it work more like your team.</p>
+      </header>
+      <svg class="mold-defs" aria-hidden="true"><defs>
+        <clipPath id="mold-shape"><circle cx="80" cy="46" r="36"/><path d="M18 210V152a62 62 0 0 1 124 0v58z"/></clipPath>
+        <linearGradient id="mold-blue" gradientUnits="userSpaceOnUse" x1="0" y1="210" x2="0" y2="0"><stop offset="0" stop-color="#004879"/><stop offset="1" stop-color="#3d9be8"/></linearGradient>
+      </defs></svg>
+      <ul class="mold">
+        <li class="mold-col mold-col--start" style="--i:0">
+          <svg class="mold-fig" viewBox="0 0 160 210" aria-hidden="true"><g clip-path="url(#mold-shape)"><rect width="160" height="210" fill="#d3dde8"/><rect class="mold-fill" x="0" y="210.0" width="160" height="0.0" fill="url(#mold-blue)"/></g></svg>
+          <span class="mold-tag">Day one</span>
+          <p>Smart, but knows nothing about you</p>
+        </li>
+        <li class="mold-col" style="--i:1">
+          <svg class="mold-fig" viewBox="0 0 160 210" aria-hidden="true"><g clip-path="url(#mold-shape)"><rect width="160" height="210" fill="#d3dde8"/><rect class="mold-fill" x="0" y="175.0" width="160" height="35.0" fill="url(#mold-blue)"/></g></svg>
+          <span class="mold-tag">Rules</span>
+          <p>How you want things done</p>
+        </li>
+        <li class="mold-col" style="--i:2">
+          <svg class="mold-fig" viewBox="0 0 160 210" aria-hidden="true"><g clip-path="url(#mold-shape)"><rect width="160" height="210" fill="#d3dde8"/><rect class="mold-fill" x="0" y="140.0" width="160" height="70.0" fill="url(#mold-blue)"/></g></svg>
+          <span class="mold-tag">Skills</span>
+          <p>How to do your team&#8217;s tasks</p>
+        </li>
+        <li class="mold-col" style="--i:3">
+          <svg class="mold-fig" viewBox="0 0 160 210" aria-hidden="true"><g clip-path="url(#mold-shape)"><rect width="160" height="210" fill="#d3dde8"/><rect class="mold-fill" x="0" y="105.0" width="160" height="105.0" fill="url(#mold-blue)"/></g></svg>
+          <span class="mold-tag">Memory</span>
+          <p>What you decided last time</p>
+        </li>
+        <li class="mold-col" style="--i:4">
+          <svg class="mold-fig" viewBox="0 0 160 210" aria-hidden="true"><g clip-path="url(#mold-shape)"><rect width="160" height="210" fill="#d3dde8"/><rect class="mold-fill" x="0" y="70.0" width="160" height="140.0" fill="url(#mold-blue)"/></g></svg>
+          <span class="mold-tag">Connectors (MCP)</span>
+          <p>Your files and systems</p>
+        </li>
+        <li class="mold-col" style="--i:5">
+          <svg class="mold-fig" viewBox="0 0 160 210" aria-hidden="true"><g clip-path="url(#mold-shape)"><rect width="160" height="210" fill="#d3dde8"/><rect class="mold-fill" x="0" y="35.0" width="160" height="175.0" fill="url(#mold-blue)"/></g></svg>
+          <span class="mold-tag">Shared repos</span>
+          <p>One workspace with your team</p>
+        </li>
+        <li class="mold-col" style="--i:6">
+          <svg class="mold-fig" viewBox="0 0 160 210" aria-hidden="true"><g clip-path="url(#mold-shape)"><rect width="160" height="210" fill="#d3dde8"/><rect class="mold-fill" x="0" y="0.0" width="160" height="210.0" fill="url(#mold-blue)"/></g></svg>
+          <span class="mold-tag">Cloud agents</span>
+          <p>Keeps working while you&#8217;re away</p>
+        </li>
+      </ul>
+      <div class="mold-track" aria-hidden="true"><span>Generic</span><i></i><span>Yours</span></div>
+      <p class="mold-line">AI adapts to your team. Your team doesn&#8217;t adapt to AI.</p>
+    </div></div>
+  </section>
+
+  <!-- Step 3 · Learn to work with AI: how AI is priced -->
+  <section class="page" id="learn-models" data-short="Your People Decide the Bill" data-chapter="3 · Learn to work with AI" data-stops="0">
+    <div class="stage"><div class="frame">
+      <header class="head head--wide">
+        <p class="label">Step 3 · Learn to work with AI</p>
+        <h2>Your people decide your AI bill.</h2>
+        <p class="sub">Every model has a different price. People who understand how it works pick the right one for the job.</p>
+      </header>
+      <div class="tk">
+        <article class="tk-job card" style="--i:0">
+          <h3 class="tk-title">Say you summarize a 100&#8209;page report into 2 pages. <span>This is the bill, counted in tokens.</span></h3>
+          <div class="tk-doc tk-doc--in"><svg><use href="#i-doc"/></svg><b>100&#8209;page report</b></div>
+          <div class="tk-stream tk-stream--in" aria-hidden="true"><span><b class="a">Revenue</b><b class="a">grew</b><b class="b">strong</b><b class="c">ly</b><b class="a">this</b><b class="a">quarter</b><b class="a">Revenue</b><b class="a">grew</b><b class="b">strong</b><b class="c">ly</b><b class="a">this</b><b class="a">quarter</b></span></div>
+          <div class="tk-ai"><b>AI</b></div>
+          <div class="tk-stream tk-stream--out" aria-hidden="true"><span><b class="a">Revenue</b><b class="b">increas</b><b class="c">ed</b><b class="a">this</b><b class="a">quarter</b><b class="a">Revenue</b><b class="b">increas</b><b class="c">ed</b><b class="a">this</b><b class="a">quarter</b></span></div>
+          <div class="tk-doc tk-doc--out"><svg><use href="#i-doc"/></svg><b>2&#8209;page summary</b></div>
+          <p class="tk-n tk-n--in"><b><i>INPUT</i>70,000 tokens</b>What you send it: your question and your files.</p>
+          <p class="tk-n tk-n--out"><b><i>OUTPUT</i>1,400 tokens</b>What it writes back.</p>
+          <p class="tk-total"><span>A token is a piece of a word: <em><b>Sum</b><b>mar</b><b>ize</b></em> is 3 tokens.</span><strong>You are billed for both: 71,400 tokens.</strong></p>
+        </article>
+        <article class="tk-box card" style="--i:1">
+          <small>The price, per million tokens</small>
+          <div class="tk-head"><span>Model</span><span>In</span><span>Out</span><span>10,000 jobs</span></div>
+          <div class="tk-row"><h4>Small</h4><span>$0.10</span><span>$0.50</span><b>$77</b></div>
+          <div class="tk-row"><h4>Everyday</h4><span>$2</span><span>$10</span><b>$1,540</b></div>
+          <div class="tk-row"><h4>Top</h4><span>$4</span><span>$20</span><b>$3,080</b></div>
+          <div class="tk-row"><h4>Most capable</h4><span>$8</span><span>$40</span><b>$6,160</b></div>
+          <p class="tk-foot">Real prices for real models from Anthropic, OpenAI and Google, as of December 2026.</p>
+        </article>
+      </div>
+      <p class="mold-line tk-line">Same job, 80 times the price. Teach your people which model to pick.</p>
     </div></div>
   </section>
 
@@ -1940,12 +2399,14 @@ main { margin-left: var(--rail); }
   // Plain pages are finished once and for all; scrub pages follow the scroll (see update).
   pages.forEach(p => { if (!p.scrub) apply(collect(p.sec), p.last); });
 
-  /* ---------------------------------------------------------------- rail */
-  const railList = $(".rail ol");
+  /* -------------------------------------------------------------- slides */
+  // The slide picker: a snapshot of every page, opened from the button at the top right.
+  const railList = $(".rail ol"), rail = $(".rail"), pagesBtn = $(".pages-btn");
   pages.forEach(p => {
     const li = document.createElement("li");
     const btn = document.createElement("button");
     btn.type = "button";
+    btn.className = "rail__go";
     btn.setAttribute("aria-label", `Page ${p.i + 1}: ${p.short}`);
     const thumb = document.createElement("span");
     thumb.className = "thumb";
@@ -1957,40 +2418,34 @@ main { margin-left: var(--rail); }
     apply(collect(frame), p.last);
     const title = document.createElement("span");
     title.className = "rail__title";
-    title.textContent = p.short;
+    const num = document.createElement("span");
+    num.className = "rail__num";
+    num.textContent = p.i + 1;
+    title.append(num, document.createTextNode(p.short));
     btn.append(thumb, title);
-    btn.addEventListener("click", () => goToPage(p.i));
+    btn.addEventListener("click", e => { goToPage(p.i); if (e.detail) btn.blur(); });
     li.append(btn);
     railList.append(li);
     p.li = li;
   });
-  const rail = $(".rail");
-  // The rail grows as it opens. Hold the snapshot under the pointer in place while it does,
-  // so the page you were reaching for stays under your cursor.
-  let anchor = null, anchorRaf = 0, hovered = null;
-  const holdAnchor = li => {
-    if (!li) return;
-    anchor = { li, y: li.offsetTop - rail.scrollTop, until: performance.now() + 700 };
-    if (!anchorRaf) anchorRaf = requestAnimationFrame(keepAnchor);
-  };
-  function keepAnchor(now) {
-    anchorRaf = 0;
-    if (!anchor) return;
-    rail.scrollTop = anchor.li.offsetTop - anchor.y;
-    if (now < anchor.until) anchorRaf = requestAnimationFrame(keepAnchor); else anchor = null;
+  const pickerOpen = () => root.classList.contains("pages-open");
+  function setPicker(open, byKey) {
+    if (open === pickerOpen()) return;
+    root.classList.toggle("pages-open", open);
+    rail.inert = !open;
+    pagesBtn.setAttribute("aria-expanded", String(open));
+    if (open) {
+      const li = pages[Math.max(current, 0)].li;
+      rail.scrollTop = li.offsetTop - rail.clientHeight / 2 + li.offsetHeight / 2;
+      if (byKey) li.querySelector("button").focus({ preventScroll: true });
+    } else if (rail.contains(document.activeElement)) document.activeElement.blur();
   }
-  rail.addEventListener("mouseover", e => { hovered = e.target.closest("li") || hovered; });
-  rail.addEventListener("mouseenter", e => {
-    const el = document.elementFromPoint(e.clientX, e.clientY);
-    hovered = (el && el.closest(".rail li")) || hovered;
-    holdAnchor(hovered);
-  });
-  rail.addEventListener("mouseleave", () => holdAnchor(hovered));
-  rail.addEventListener("wheel", () => { anchor = null; }, { passive: true });
+  pagesBtn.addEventListener("click", e => { setPicker(true, !e.detail); if (e.detail) pagesBtn.blur(); });
+  $(".rail__close").addEventListener("click", () => setPicker(false));
 
   /* -------------------------------------------------------------- layout */
   // stops: every place the deck can rest, top to bottom. { page, y } with y in px.
-  let vh = innerHeight, railW = 84, current = -1, stops = [];
+  let vh = innerHeight, current = -1, stops = [];
   const maxY = () => document.documentElement.scrollHeight - innerHeight;
   const yAt = s => clamp(stops[s].y, 0, maxY());
   const firstStop = i => stops.findIndex(s => s.page === i);
@@ -2014,10 +2469,8 @@ main { margin-left: var(--rail); }
     const keep = current < 0 ? -1 : glide ? glide.stop : nearest();
     glide = null;
     vh = innerHeight;
-    railW = matchMedia("(max-width: 899px)").matches ? 0 : 84;
     root.style.setProperty("--vh", vh + "px");
-    root.style.setProperty("--rail", railW + "px");
-    root.style.setProperty("--fit", Math.min((innerWidth - railW) / 1920, vh / 1080));
+    root.style.setProperty("--fit", Math.min(innerWidth / 1920, vh / 1080));
     pages.forEach(p => { if (p.scrub) p.sec.style.height = p.span * vh + "px"; });
     pages.forEach(p => { p.top = p.sec.getBoundingClientRect().top + scrollY; p.h = p.span * vh; });
     stops = pages.flatMap(p => p.at.map(a => ({ page: p.i, y: p.top + a * vh })));
@@ -2053,8 +2506,10 @@ main { margin-left: var(--rail); }
     pages.forEach(o => o !== p && o.li.querySelector("button").removeAttribute("aria-current"));
     countEl.textContent = String(i + 1).padStart(2, "0") + " / " + String(pages.length).padStart(2, "0");
     chapterEl.textContent = p.chapter;
-    const li = p.li, top = li.offsetTop - rail.clientHeight / 2 + li.offsetHeight / 2;
-    if (!rail.matches(":hover")) rail.scrollTo({ top, behavior: reduce ? "auto" : "smooth" });
+    if (pickerOpen()) {
+      const li = p.li, top = li.offsetTop - rail.clientHeight / 2 + li.offsetHeight / 2;
+      rail.scrollTo({ top, behavior: reduce ? "auto" : "smooth" });
+    }
     if (history.replaceState) history.replaceState(null, "", i === 0 ? location.pathname + location.search : "#" + p.sec.id);
     document.dispatchEvent(new CustomEvent("deck:page", { detail: { index: i, id: p.sec.id } }));
   }
@@ -2117,6 +2572,8 @@ main { margin-left: var(--rail); }
     else if (k === "ArrowUp" || k === "ArrowLeft" || k === "PageUp" || (k === " " && e.shiftKey)) { e.preventDefault(); step(-1); }
     else if (k === "Home") { e.preventDefault(); goToPage(0); }
     else if (k === "End") { e.preventDefault(); goToPage(pages.length - 1); }
+    else if (k === "o" || k === "O") setPicker(!pickerOpen(), true);
+    else if (k === "Escape" && pickerOpen()) { const inside = rail.contains(document.activeElement); setPicker(false); if (inside) pagesBtn.focus({ preventScroll: true }); }
   });
   $$("[data-go]").forEach(b => b.addEventListener("click", () => step(+b.dataset.go)));
   $(".chrome__logo").addEventListener("click", e => { e.preventDefault(); goToPage(0); });
@@ -2279,9 +2736,9 @@ main { margin-left: var(--rail); }
   var F = { start: 0.12, end: 0.88 };
   F.slot = (F.end - F.start) / 3;
   var BIG = { x: 580, y: 540, s: 1 };
-  var SLOTS = [{ x: 420, y: 600 }, { x: 960, y: 600 }, { x: 1500, y: 600 }], SLOT_S = 0.36, TILT = [-3, 0, 3];
+  var SLOTS = [{ x: 420, y: 555 }, { x: 960, y: 555 }, { x: 1500, y: 555 }], SLOT_S = 0.5, TILT = [-3, 0, 3];
   var QUEUE = [{ x: 800, y: 985 }, { x: 960, y: 985 }, { x: 1120, y: 985 }], QUEUE_S = 0.15;
-  var X0 = 260;
+  var X0 = 285;
 
   var cache = typeof WeakMap === "function" ? new WeakMap() : null;
   function parts(root) {
@@ -2358,9 +2815,9 @@ main { margin-left: var(--rail); }
   }
 
   /* ============================================================ curve */
-  // The source grows an exponential curve (4 minutes to 720) left to right as its progress runs
+  // The source grows an exponential curve (4 minutes to 960) left to right as its progress runs
   // 0.1..0.5; the coral dot rides the tip; the end labels arrive with the last tenth.
-  var C = { x0: 80, x1: 1540, y0: 500, top: 60, m0: 4, m1: 720 };
+  var C = { x0: 80, x1: 1540, y0: 500, top: 60, m0: 4, m1: 960 };
   function renderCurve(sec, r) {
     var svg = sec.querySelector(".why-chart");
     if (!svg) return;
@@ -2387,11 +2844,11 @@ main { margin-left: var(--rail); }
   // A comet runs round a ring through "AI helps build", "a better AI", "that builds faster".
   // Each lap is a generation; once the page has arrived every lap is faster, until the trail
   // closes into a solid ring.
-  var RING = { cx: 1420, cy: 580, r: 260 };
+  var RING = { cx: 1440, cy: 560, r: 270 };
   var STOPS = [
     { a: -Math.PI / 2, text: "AI helps build", dy: -46 },
-    { a: Math.PI / 6, text: "a better AI", dx: 40 },
-    { a: 5 * Math.PI / 6, text: "that builds faster", dx: -40 }
+    { a: Math.PI / 6, text: "a better AI", dx: 14, dy: 44 },
+    { a: 5 * Math.PI / 6, text: "that builds faster", dx: -14, dy: 44 }
   ];
   function drawLoop(ctx, st, alpha) {
     var s = 0.9 + st.seen * st.seen * 0.12, blur = ramp(s, 40, 140);
