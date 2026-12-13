@@ -12,35 +12,18 @@ It focuses on AI as an operating model, not just a software purchase. That inclu
 
 ## What You'll Learn
 
-This guide is built around a few core ideas:
+The 18-slide briefing opens with why AI matters now, then walks through five steps.
 
-- why AI is better thought of as a working extension of people, not a replacement for judgment
-- how the shift from read-only AI to read-and-write AI changes what teams can do
-- what kinds of tools matter when a company wants to become meaningfully AI-native
-- why model choice and usage costs become part of the operating model
-- how context, rules, and reusable workflows make AI more useful over time
-- why security and governance depend on system design, not just vendor promises
-- how to start with a focused pilot instead of getting stuck in theory
+1. Pick tools that can do the work.
+2. Set rules for security, access and human review.
+3. Teach people how to work with AI and choose models for the job.
+4. Build a culture where people solve problems and share what works.
+5. Connect approved company records so teams can learn from past decisions.
 
-## What's Inside
+The closing slides bring the five steps together and outline how to run a pilot.
 
-- [`Standalone briefing HTML`](fayed_consulting_becoming_an_ai_native_company.html) - the full standalone briefing
-- `README.md` - a shorter guide to what the repo is about and how to use it
+## How to Use It
 
-## How To Use It
+Open the [standalone HTML briefing](fayed_consulting_becoming_an_ai_native_company.html) in a browser. Use the arrow keys, scroll or swipe to move through it. Press **O** for the slide overview and **Escape** to close it.
 
-If you want the fastest path, start with the HTML file. It is the fuller version of the guide and walks through the main ideas in a more structured way.
-
-If you are just deciding whether this topic is relevant for your team, read this `README` first and then open the HTML once you want the deeper version.
-
-This repo is especially useful if you are trying to think through questions like:
-
-- what AI should actually change inside a company
-- how to introduce these tools without creating confusion or noise
-- what leaders need to understand before rolling AI out more broadly
-
-## Notes
-
-- This repo is intentionally simple and easy to scan.
-- The HTML file is included as the main long-form artifact.
-- The goal is practical clarity, not hype.
+On slide 11, drag the slider to compare estimated costs.

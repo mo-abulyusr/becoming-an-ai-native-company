@@ -72,23 +72,8 @@ main { margin-left: var(--rail); }
   transform: translate(-50%, -50%) scale(var(--fit));
 }
 
-/* Scroll-driven cues. The engine writes --t (0..1), or the variable named in data-var. */
-[data-cue] { --t: 0; }
-.rise { opacity: var(--t); transform: translateY(calc((1 - var(--t)) * 36px)); }
-.fade { opacity: var(--t); }
-.pop { opacity: var(--t); transform: scale(calc(0.86 + var(--t) * 0.14)); }
-.slide-l { opacity: var(--t); transform: translateX(calc((1 - var(--t)) * -48px)); }
-.draw { stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--t)); }
-
-/* Step reveals: switch on at a point, then play out in time. */
-.on-rise { opacity: 0; transform: translateY(28px); transition: opacity 700ms var(--ease), transform 700ms var(--ease); }
-.on-rise.is-on { opacity: 1; transform: none; }
-
 /* Snapshots in the slide picker freeze everything at its finished state. */
 .thumb *, .thumb *::before, .thumb *::after { transition: none !important; animation: none !important; }
-/* While the engine puts every page into its finished state at load, nothing transitions. */
-.is-settling *, .is-settling *::before, .is-settling *::after { transition: none !important; }
-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; }
 }
@@ -274,7 +259,6 @@ main { margin-left: var(--rail); }
 /* ================================================================= type == */
 .head { position: absolute; left: 160px; top: 184px; max-width: 1180px; }
 .head--wide { max-width: 1600px; }
-.head--narrow { max-width: 720px; }
 .label {
   margin-bottom: 18px;
   color: var(--accent);
@@ -298,27 +282,6 @@ main { margin-left: var(--rail); }
 }
 .icon svg { width: 32px; height: 32px; }
 .card { background: #fff; border: 1px solid var(--line); border-radius: 28px; box-shadow: var(--shadow); }
-.grad-text {
-  background: linear-gradient(90deg, var(--heritage), var(--blue) 70%, #6cc4f5);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-.foot-line {
-  position: absolute;
-  left: 160px;
-  right: 160px;
-  bottom: 112px;
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  font-size: 30px;
-  font-weight: 600;
-  color: var(--heritage);
-}
-.foot-line .icon { width: 52px; height: 52px; background: var(--heritage); color: #fff; }
-.foot-line .icon svg { width: 26px; height: 26px; }
-
 /* ================================================================ title == */
 .title__copy { position: absolute; left: 160px; top: 290px; width: 820px; }
 .title__copy h1 { font-size: 132px; line-height: 0.95; letter-spacing: -0.03em; color: var(--navy); }
@@ -340,640 +303,63 @@ main { margin-left: var(--rail); }
 .title__photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
 @keyframes photo-in { from { opacity: 0; transform: translateY(30px) scale(0.98); } }
 
-/* ============================================================ the twin == */
-.twin { position: absolute; inset: 0; }
-.twin__who { position: absolute; top: 410px; width: 440px; margin-left: -220px; text-align: center; }
-.twin__who--you { left: 560px; }
-.twin__who--ai { left: 1360px; }
-.twin__face {
-  display: grid;
-  place-items: center;
-  width: 132px;
-  height: 132px;
-  margin: 0 auto 14px;
-  border-radius: 50%;
-  background: linear-gradient(150deg, var(--heritage), var(--navy));
-  color: #fff;
-  box-shadow: 0 24px 44px -22px rgba(0, 58, 110, 0.6);
-}
-.twin__face svg { width: 62px; height: 62px; }
-.twin__who--ai .twin__face { background: var(--sky); color: var(--accent); border: 3px dashed var(--blue); box-shadow: none; box-sizing: border-box; }
-.twin__who h3 { font-size: 38px; }
-.twin__who p { margin-top: 4px; font-size: 24px; color: var(--ink-soft); }
-.twin__link { position: absolute; left: 700px; top: 470px; width: 520px; height: 20px; }
-.twin__link line { stroke: var(--blue); stroke-width: 3; stroke-dasharray: 2 12; stroke-linecap: round; }
-.page.is-current .twin__link line { animation: flow 1.2s linear infinite; }
-@keyframes flow { to { stroke-dashoffset: -28; } }
-.twin__chip {
-  --tt: clamp(0, calc(var(--t) * 1.6 - var(--i) * 0.08), 1);
-  position: absolute;
-  left: calc(var(--x) - 190px);
-  top: var(--y);
-  box-sizing: border-box;
-  width: 380px;
-  height: 62px;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 0 22px;
-  border-radius: 18px;
-  background: #fff;
-  border: 1px solid var(--line);
-  box-shadow: 0 14px 30px -18px rgba(0, 58, 110, 0.45);
-  font-size: 25px;
-  font-weight: 600;
-  transform:
-    translate(calc((1 - var(--tt)) * var(--dx)), calc((1 - var(--tt)) * var(--dy)))
-    rotate(calc((1 - var(--tt)) * var(--r)));
-}
-.twin__chip svg { width: 26px; height: 26px; color: var(--accent); flex: none; }
-.twin__chip--ai { background: var(--sky); border-color: rgba(61, 155, 232, 0.35); }
+/* Step 5 and the five steps together */
+.data-flow, .system-view, .roadmap { position: absolute; left: 160px; width: 1600px; }
+.data-flow { top: 480px; display: grid; grid-template-columns: 400px 1fr 530px; align-items: center; }
+.data-flow ul { display: grid; gap: 24px; }
+.data-flow li { display: flex; align-items: center; gap: 20px; font-weight: 600; font-size: 29px; }
+.data-flow li svg { width: 42px; height: 42px; color: var(--accent); }
+.data-flow ol { display: grid; gap: 14px; }
+.data-flow ol li { border-radius: 24px 24px 24px 4px; padding: 18px 25px; background: var(--sky); color: var(--heritage); }
+.data-core, .system-core { position: relative; display: grid; place-items: center; align-content: center; width: 216px; height: 216px; border-radius: 50%; background: linear-gradient(145deg,#1682c7,var(--navy)); color: white; box-shadow: 0 0 0 14px #3d9be821,0 0 0 28px #3d9be810; font-size: 52px; font-weight: bold; justify-self: center; }
+.data-core span { display: flex; gap: 6px; align-items: center; font-size: 20px; color: #e2f2ff; }
+.data-core svg { width: 23px; height: 23px; }
+.data-lines, .system-lines { position: absolute; left: 0; top: 0; width: 100%; fill: none; stroke: #acd4f5; stroke-width: 3; }
+.data-lines { top: 50%; transform: translateY(-50%); }
+.data-lines path, .system-lines path { stroke: #3d9be8; stroke-width: 5; stroke-dasharray: 3 14; stroke-linecap: round; }
+.page.is-current .data-lines path, .page.is-current .system-lines path { animation: source-flow 1.5s linear infinite; }
+@keyframes source-flow { to { stroke-dashoffset: -51; } }
+.page.is-current .data-flow ol li { animation: ask-light 12s ease-in-out var(--wait) infinite; }
+@keyframes ask-light { 4%,21% { background: var(--heritage); color: white; } 0%,25%,100% { background: var(--sky); color: var(--heritage); } }
+.system-view { top: 418px; height: 520px; }
+.system-core { position: absolute; top: 80px; left: 692px; font-size: 30px; }
+.system-core svg { width: 84px; height: 84px; }
+.system-view li { position: absolute; width: 435px; display: grid; grid-template-columns: 64px auto; column-gap: 18px; align-items: center; font-size: 25px; color: var(--ink-soft); line-height: 1.28; }
+.system-view li b { display: block; font-size: 32px; color: var(--navy); margin-bottom: 4px; }
+.system-view li:nth-child(odd) { left: 0; }
+.system-view li:nth-child(even) { right: 0; }
+.system-view li:nth-child(-n+2) { top: 26px; }
+.system-view li:nth-child(3), .system-view li:nth-child(4) { top: 266px; }
+.system-view li:last-child { top: 403px; width: 590px; left: 505px; }
 
-/* ===================================================== read and write == */
-.duo { position: absolute; left: 160px; right: 160px; top: 420px; bottom: 112px; display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
-.duo__card { display: flex; flex-direction: column; box-sizing: border-box; padding: 34px 48px 30px; background: #fff; border: 2px solid var(--line); border-radius: 32px; box-shadow: var(--shadow); }
-.duo__card--agent { border-color: rgba(61, 155, 232, 0.55); background: linear-gradient(160deg, #fff 40%, var(--sky)); }
-.duo__card h3 { margin: 8px 0 22px; font-size: 46px; }
-.chat { display: grid; gap: 18px; }
-.chat p { padding: 18px 26px; font-size: 26px; line-height: 1.35; }
-.chat__me { justify-self: end; max-width: 78%; border-radius: 26px 26px 6px 26px; background: var(--heritage); color: #fff; }
-.chat__ai { max-width: 88%; border-radius: 26px 26px 26px 6px; background: var(--sky); color: var(--navy); }
-.duo__foot { margin-top: auto; padding-top: 20px; border-top: 1px solid var(--line); font-size: 26px; font-weight: 600; color: var(--ink-soft); }
-.duo__card--agent .duo__foot { color: var(--heritage); }
-.task { display: flex; align-items: center; gap: 14px; padding: 14px 22px; border-radius: 18px; background: var(--sky-2); font-size: 27px; font-weight: 600; }
-.task svg { width: 30px; height: 30px; color: var(--accent); }
-.checks { margin: 14px 0 10px; }
-.checks li {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  padding: 5px 0;
-  font-size: 26px;
-  opacity: 0;
-  transform: translateX(-14px);
-  transition: opacity 500ms var(--ease), transform 500ms var(--ease);
-  transition-delay: calc(350ms + var(--i) * 380ms);
-}
-.tick {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  border: 2px solid var(--blue);
-  color: #fff;
-  background: #fff;
-  transition: background 400ms var(--ease);
-  transition-delay: calc(550ms + var(--i) * 380ms);
-}
-.tick svg { width: 22px; height: 22px; }
-.tick svg use { stroke-width: 2.6; }
-.duo__card--agent.is-on .checks li { opacity: 1; transform: none; }
-.duo__card--agent.is-on .tick { background: var(--blue); }
-.checks__human { font-weight: 700; }
-.checks__human .tick { border-color: var(--heritage); }
-.duo__card--agent.is-on .checks__human .tick { background: var(--heritage); }
 
-/* ======================================================= articulation == */
-.flow4 { position: absolute; left: 160px; top: 448px; width: 1600px; height: 520px; }
-.flow4__line { position: absolute; left: 0; top: -38px; width: 1600px; height: 20px; overflow: visible; }
-.flow4__line path { fill: none; stroke: var(--blue); stroke-width: 4; stroke-linecap: round; }
-.flow4__line .base { stroke: var(--sky-2); }
-.step4 { position: absolute; top: 0; left: calc(var(--i) * 407px); width: 380px; height: 500px; box-sizing: border-box; padding: 22px 22px 26px; }
-.step4__n {
-  position: absolute;
-  left: 26px;
-  top: -50px;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--heritage);
-  color: #fff;
-  font-size: 20px;
-  font-weight: 700;
-  box-shadow: 0 0 0 8px #f4f9fe;
-}
-.step4__viz { position: relative; height: 210px; border-radius: 18px; background: linear-gradient(160deg, var(--sky), #fff); overflow: hidden; }
-.step4 h3 { margin: 24px 6px 8px; font-size: 32px; }
-.step4 > p { margin: 0 6px; font-size: 23px; line-height: 1.35; color: var(--ink-soft); }
-.viz-say { position: absolute; left: 22px; right: 22px; top: 26px; padding: 18px 22px; border-radius: 22px 22px 22px 6px; background: var(--heritage); color: #fff; font-size: 22px; line-height: 1.35; }
-.viz-say::after { content: "You"; position: absolute; left: 0; bottom: -34px; font-size: 16px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
-.viz-code { position: absolute; inset: 18px; padding: 18px 20px; border-radius: 14px; background: var(--navy); color: #d5e9fa; font: 15px/1.65 ui-monospace, "SF Mono", Menlo, monospace; }
-.viz-code span { display: block; white-space: pre; opacity: clamp(0, calc(var(--type, 0) * 5 - var(--i)), 1); }
-.viz-code .k { color: #6cc4f5; }
-.viz-code .c { color: #7d9ab5; }
-.months { position: absolute; left: 30px; right: 30px; top: 30px; display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
-.months i {
-  --m: clamp(0, calc(var(--mo, 0) * 12 - var(--i)), 1);
-  display: grid;
-  place-items: center;
-  height: 64px;
-  border-radius: 12px;
-  background: #fff;
-  border: 1px solid var(--line);
-  color: var(--ink-soft);
-  font: normal 700 15px "Familjen Grotesk", system-ui, sans-serif;
-  letter-spacing: 0.06em;
-  position: relative;
-  overflow: hidden;
-}
-.months i::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 26px no-repeat;
-  opacity: var(--m);
-}
-.viz-up { position: absolute; inset: 22px 26px; width: calc(100% - 52px); height: calc(100% - 44px); overflow: visible; }
-.viz-up path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.viz-up .grid { stroke: var(--line); stroke-width: 1.5; }
-.viz-up .area { fill: url(#upFill); stroke: none; opacity: var(--t); }
-.viz-up .ln { stroke: var(--accent); stroke-width: 4; }
-.viz-up circle { fill: var(--heritage); opacity: var(--t); }
+.roadmap { top: 465px; display: grid; grid-template-columns: repeat(3,1fr); gap: 26px; }
+.roadmap li { min-height: 448px; position: relative; padding: 0 28px 22px; border-bottom: 2px solid var(--line); }
+.roadmap span { display: block; background: var(--accent); color: white; margin: 0 -38px 30px; padding: 20px 38px; font-size: 28px; font-weight: bold; clip-path: polygon(0 0,95% 0,100% 50%,95% 100%,0 100%,5% 50%); }
+.roadmap li:first-child span { background: #227ebc; clip-path: polygon(0 0,95% 0,100% 50%,95% 100%,0 100%); }
+.roadmap li:nth-child(2) span { background: var(--heritage); }
+.roadmap li:last-child span { background: var(--navy); }
+.roadmap h3 { font-size: 37px; }
+.roadmap p { font-size: 26px; line-height: 1.32; color: var(--ink-soft); margin-top: 18px; }
+.roadmap strong { display: block; font-size: 26px; color: var(--accent); position: absolute; bottom: 22px; }
+.page.is-current .roadmap li { animation: five-rise .7s var(--ease) both; }
+.page.is-current .roadmap li:nth-child(2) { animation-delay: .2s; }
+.page.is-current .roadmap li:last-child { animation-delay: .4s; }
+.signoff { position: absolute; top: 255px; left: 160px; width: 940px; }
+.signoff h2 { font-size: 85px; line-height: 1.05; letter-spacing: -.025em; }
+.signoff h2 span { display: block; margin-top: 24px; color: var(--accent); }
+.signoff address { font-style: normal; font-size: 28px; line-height: 1.4; color: var(--ink-soft); margin-top: 70px; }
+.signoff address b { color: var(--navy); }
+.signoff address a { display: block; width: fit-content; }
+.signoff address a:hover { text-decoration: underline; }
+.people-sky { position: absolute; right: 70px; top: 125px; width: 820px; height: 820px; background: radial-gradient(closest-side,#addefe85,transparent); }
+.people-sky span { position: absolute; display: grid; place-items: center; background: white; color: var(--accent); border-radius: 50%; box-shadow: 0 0 0 6px #52aff218, 0 7px 20px #224e7b15; transform: translate(-50%,-50%); }
+.people-sky svg { width: 67%; height: 67%; }
+.people-sky span:first-child { color: white; background: var(--heritage); }
+.page.is-current .people-sky span { animation: light-up .9s var(--ease) var(--wait) both; }
+@keyframes light-up { from { opacity: .28; color: #90a1ae; } }
 
-/* ============================================================ the edge == */
-.edge { position: absolute; left: 160px; top: 0; width: 1600px; height: 1080px; }
-.edge__base { position: absolute; left: 0; right: 0; top: 900px; height: 3px; border-radius: 2px; background: rgba(0, 72, 121, 0.18); }
-.edge__wall {
-  position: absolute;
-  left: 30px;
-  bottom: 180px;
-  width: 300px;
-  height: 380px;
-  border-radius: 18px 18px 0 0;
-  background:
-    repeating-linear-gradient(0deg, transparent 0 52px, rgba(255, 255, 255, 0.9) 52px 56px),
-    repeating-linear-gradient(90deg, transparent 0 96px, rgba(255, 255, 255, 0.9) 96px 100px),
-    linear-gradient(180deg, #c3d4e4, #dfe8f1);
-  transform-origin: bottom;
-  transform: scaleY(calc(1 - var(--t) * 0.74));
-}
-.edge__walllabel { position: absolute; left: 30px; top: 926px; width: 300px; text-align: center; font-size: 26px; font-weight: 700; color: var(--ink-soft); }
-.edge__walllabel small { display: block; font-size: 20px; font-weight: 600; color: rgba(74, 98, 122, 0.75); }
-.edge__fall {
-  position: absolute;
-  left: 380px;
-  top: 470px;
-  display: grid;
-  place-items: center;
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  background: #fff;
-  border: 1px solid var(--line);
-  color: var(--accent);
-  opacity: var(--t);
-  transform: translateY(calc(var(--t) * 250px));
-}
-.edge__fall svg { width: 30px; height: 30px; }
-.edge__col {
-  --g: clamp(0, calc(var(--t) * 1.45 - var(--i) * 0.15), 1);
-  position: absolute;
-  bottom: 180px;
-  left: calc(560px + var(--i) * 270px);
-  width: 210px;
-  height: calc(var(--h) * var(--g));
-  border-radius: 18px 18px 0 0;
-  background: linear-gradient(180deg, var(--blue), var(--heritage));
-  box-shadow: 0 30px 60px -30px rgba(13, 110, 177, 0.7);
-}
-.edge__col .icon { position: absolute; left: 50%; top: -34px; margin-left: -34px; width: 68px; height: 68px; background: #fff; box-shadow: 0 10px 24px -10px rgba(0, 58, 110, 0.5); opacity: var(--g); }
-.edge__col b { position: absolute; left: -20px; right: -20px; top: calc(100% + 26px); text-align: center; font-size: 27px; color: var(--navy); }
-.edge__note { position: absolute; left: 1330px; top: 196px; width: 430px; font-size: 27px; line-height: 1.4; color: var(--ink-soft); }
-.edge__note strong { color: var(--heritage); }
 
-/* =========================================================== tool ladder == */
-.ladder { position: absolute; left: 160px; bottom: 100px; width: 1600px; height: 640px; }
-.ladder__step { position: absolute; bottom: 0; left: calc(var(--i) * 545px); width: 510px; display: flex; flex-direction: column; justify-content: flex-end; }
-.ladder__step::after {
-  content: attr(data-n);
-  display: block;
-  box-sizing: border-box;
-  height: calc(90px + var(--i) * 90px);
-  margin-top: 18px;
-  padding: 18px 28px;
-  border-radius: 24px 24px 0 0;
-  background: linear-gradient(180deg, var(--sky-2), rgba(213, 233, 250, 0));
-  font-size: 60px;
-  font-weight: 700;
-  line-height: 1;
-  color: rgba(0, 72, 121, 0.16);
-}
-.ladder__step--now::after { background: linear-gradient(180deg, rgba(61, 155, 232, 0.42), rgba(61, 155, 232, 0)); color: rgba(255, 255, 255, 0.8); }
-.ladder__card { position: relative; box-sizing: border-box; padding: 28px 32px 28px; background: #fff; border: 2px solid var(--line); border-radius: 28px; box-shadow: var(--shadow); transition: border-color 600ms var(--ease), box-shadow 600ms var(--ease); }
-.ladder__card .row { display: flex; align-items: center; gap: 18px; }
-.ladder__card h3 { font-size: 36px; }
-.ladder__card p { margin-top: 14px; font-size: 25px; line-height: 1.35; color: var(--ink-soft); }
-.eg { display: inline-block; margin-top: 16px; padding: 8px 14px; border-radius: 12px; background: var(--sky); font-size: 20px; color: var(--heritage); }
-.ladder__badge {
-  position: absolute;
-  top: -22px;
-  right: 24px;
-  padding: 9px 18px;
-  border-radius: 999px;
-  background: var(--heritage);
-  color: #fff;
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  opacity: 0;
-  transform: translateY(8px);
-  transition: opacity 500ms var(--ease), transform 500ms var(--ease);
-}
-.ladder__step--now.is-on .ladder__badge { opacity: 1; transform: none; }
-.ladder__step--now.is-on .ladder__card { border-color: var(--blue); box-shadow: 0 34px 70px -30px rgba(13, 110, 177, 0.5); }
-.ladder__step--now.is-on .icon { background: var(--heritage); color: #fff; }
-.ladder .icon { transition: background 500ms var(--ease), color 500ms var(--ease); }
-
-/* ======================================================= three tools == */
-.tools { position: absolute; left: 160px; top: 410px; width: 1600px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
-.tool { position: relative; box-sizing: border-box; height: 446px; padding: 0 0 26px; overflow: hidden; display: flex; flex-direction: column; }
-.tool__art { height: 150px; display: grid; place-items: center; background: linear-gradient(160deg, var(--sky), #fff 90%); border-bottom: 1px solid var(--line); }
-.tool__art svg { width: 210px; height: 120px; overflow: visible; }
-.tool__body { padding: 22px 34px 0; display: flex; flex-direction: column; flex: 1; }
-.tool h3 { font-size: 40px; }
-.tool .tag { margin-top: 4px; }
-.tool ul { margin-top: 18px; display: grid; gap: 12px; }
-.tool li { display: flex; gap: 14px; font-size: 23px; line-height: 1.32; color: var(--ink-soft); }
-.tool li b { flex: none; display: grid; place-items: center; width: 30px; height: 30px; margin-top: 1px; border-radius: 50%; font-size: 20px; line-height: 1; }
-.tool li .plus { background: var(--sky-2); color: var(--heritage); }
-.tool li .minus { background: #f1f4f7; color: var(--ink-soft); }
-.tool a { margin-top: auto; align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; font-size: 21px; font-weight: 700; color: var(--accent); text-decoration: none; }
-.tool a:hover { text-decoration: underline; }
-.tool a svg { width: 20px; height: 20px; }
-.art-node { fill: #fff; stroke: var(--accent); stroke-width: 3; }
-.art-node--on { fill: var(--accent); }
-.art-line { fill: none; stroke: rgba(13, 110, 177, 0.35); stroke-width: 3; stroke-linecap: round; }
-.art-line--on { stroke: var(--accent); }
-.pick {
-  position: absolute;
-  left: 160px;
-  right: 160px;
-  bottom: 104px;
-  display: flex;
-  align-items: center;
-  gap: 22px;
-  padding: 20px 30px;
-  border-radius: 22px;
-  background: var(--heritage);
-  color: #fff;
-  font-size: 26px;
-  line-height: 1.35;
-}
-.pick svg { width: 34px; height: 34px; flex: none; color: #9fd0f7; }
-.pick strong { color: #fff; }
-.pick span { color: rgba(255, 255, 255, 0.8); }
-
-/* =========================================================== tokens == */
-.tok { position: absolute; left: 160px; top: 470px; width: 1600px; height: 430px; }
-.tok__panel { position: absolute; top: 0; width: 560px; }
-.tok__panel--in { left: 0; }
-.tok__panel--out { right: 0; }
-.tok__panel h3 { font-size: 32px; }
-.tok__panel > p { margin-top: 6px; font-size: 23px; color: var(--ink-soft); }
-.tok__chips { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 12px; }
-.tok__chips span {
-  --r: clamp(0, calc(var(--read, 0) * 9 - var(--i)), 1);
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 18px;
-  border-radius: 14px;
-  border: 2px solid color-mix(in srgb, var(--blue) calc(var(--r) * 100%), rgba(0, 72, 121, 0.14));
-  background: color-mix(in srgb, var(--sky-2) calc(var(--r) * 100%), #fff);
-  font-size: 25px;
-  font-weight: 600;
-}
-.tok__chips svg { width: 22px; height: 22px; color: var(--accent); }
-.tok__panel--out .tok__chips span {
-  --w: clamp(0, calc(var(--write, 0) * 8 - var(--i)), 1);
-  border-color: rgba(61, 155, 232, 0.5);
-  background: var(--sky);
-  opacity: var(--w);
-  transform: translateX(calc((1 - var(--w)) * -24px));
-}
-.tok__model { position: absolute; left: 800px; top: 40px; width: 0; height: 0; }
-.tok__wire { position: absolute; left: 570px; top: 120px; width: 460px; height: 40px; overflow: visible; }
-.tok__wire line { stroke: var(--blue); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 3 14; }
-.page.is-current .tok__wire line { animation: flow 1s linear infinite; }
-.tok__wire .in { opacity: calc(var(--read, 0) * (1 - var(--write, 0)) * 4); }
-.tok__wire .out { opacity: calc(var(--write, 0) * 3); }
-.tok__orb {
-  position: absolute;
-  left: 700px;
-  top: 30px;
-  display: grid;
-  place-items: center;
-  width: 200px;
-  height: 200px;
-  border-radius: 50%;
-  background: linear-gradient(150deg, var(--blue), var(--heritage));
-  color: #fff;
-  box-shadow: 0 30px 60px -24px rgba(0, 58, 110, 0.6), 0 0 0 calc(10px + var(--read, 0) * 14px) rgba(61, 155, 232, 0.14);
-}
-.tok__orb svg { width: 76px; height: 76px; }
-.tok__orb b { position: absolute; top: calc(100% + 16px); font-size: 26px; color: var(--navy); }
-.tok__meter { position: absolute; left: 600px; top: 350px; width: 400px; display: flex; justify-content: center; gap: 14px; font-size: 22px; color: var(--ink-soft); }
-.tok__meter span { padding: 10px 16px; border-radius: 12px; background: #fff; border: 1px solid var(--line); box-shadow: 0 8px 20px -14px rgba(0, 58, 110, 0.5); }
-.tok__meter b { color: var(--heritage); font-variant-numeric: tabular-nums; }
-
-/* ====================================================== match the job == */
-.lanes { position: absolute; left: 160px; top: 418px; width: 1600px; height: 450px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 44px; }
-.lane { position: relative; box-sizing: border-box; padding: 28px 30px; border-radius: 28px; background: rgba(255, 255, 255, 0.75); border: 2px solid var(--line); }
-.lane--top { border-color: rgba(61, 155, 232, 0.55); background: linear-gradient(170deg, #fff 30%, var(--sky)); }
-.lane__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.lane h3 { font-size: 34px; }
-.lane__head p { margin-top: 2px; font-size: 21px; color: var(--ink-soft); }
-.coins { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; width: 150px; padding-top: 6px; }
-.coins i { width: 22px; height: 22px; border-radius: 50%; background: linear-gradient(150deg, var(--blue), var(--heritage)); box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.35); }
-.lane__tasks { margin-top: 30px; display: grid; gap: 16px; }
-.job {
-  --d: clamp(0, calc(var(--drop, 0) * 2.6 - var(--i) * 0.32), 1);
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 16px 20px;
-  border-radius: 16px;
-  background: #fff;
-  border: 1px solid var(--line);
-  box-shadow: 0 14px 30px -20px rgba(0, 58, 110, 0.55);
-  font-size: 24px;
-  font-weight: 600;
-  opacity: var(--d);
-  transform: translateY(calc((1 - var(--d)) * -70px));
-}
-.job svg { width: 26px; height: 26px; color: var(--accent); flex: none; }
-
-/* ============================================================ memory == */
-.sessions { position: absolute; left: 160px; top: 430px; width: 1600px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 44px; }
-.session { position: relative; box-sizing: border-box; height: 300px; padding: 26px 30px; }
-.session__when { display: flex; justify-content: space-between; align-items: baseline; }
-.session__when h3 { font-size: 30px; }
-.session__when span { font-size: 20px; color: var(--ink-soft); }
-.session__state { position: absolute; left: 30px; right: 30px; top: 94px; bottom: 26px; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
-.session__state--without { opacity: calc(1 - var(--notes, 0)); }
-.session__state--with { opacity: var(--notes, 0); }
-.session__state--without.is-blank { align-items: center; text-align: center; color: var(--ink-soft); }
-.session__state--without.is-blank b { display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; border: 3px dashed rgba(0, 72, 121, 0.25); font-size: 44px; color: rgba(0, 72, 121, 0.4); }
-.session__state p { font-size: 24px; line-height: 1.35; }
-.bars { display: grid; gap: 12px; }
-.bars i { display: block; height: 16px; border-radius: 8px; background: var(--sky-2); }
-.bars i:nth-child(2) { width: 82%; }
-.bars i:nth-child(3) { width: 64%; background: rgba(61, 155, 232, 0.4); }
-.recall { display: flex; align-items: center; gap: 14px; font-size: 24px; font-weight: 600; color: var(--heritage); }
-.recall svg { width: 26px; height: 26px; flex: none; color: var(--accent); }
-.notesbar {
-  position: absolute;
-  left: 160px;
-  top: 790px;
-  width: 1600px;
-  height: 96px;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  gap: 22px;
-  padding: 0 30px;
-  border-radius: 24px;
-  background: var(--heritage);
-  color: #fff;
-  transform-origin: left;
-  transform: scaleX(var(--notes, 0));
-  opacity: clamp(0, calc(var(--notes, 0) * 4), 1);
-}
-.notesbar > svg { width: 38px; height: 38px; flex: none; }
-.notesbar b { font: 600 25px ui-monospace, "SF Mono", Menlo, monospace; }
-.notesbar span { padding: 8px 16px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); font-size: 22px; font-weight: 600; }
-.notesbar span:first-of-type { margin-left: auto; }
-.tethers { position: absolute; left: 160px; top: 730px; width: 1600px; height: 60px; overflow: visible; }
-.tethers line { stroke: var(--heritage); stroke-width: 3; stroke-dasharray: 2 9; stroke-linecap: round; opacity: var(--notes, 0); }
-.memo-note { position: absolute; left: 160px; bottom: 100px; font-size: 25px; color: var(--ink-soft); }
-
-/* ======================================================= custom agent == */
-.agent { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
-.agent__rings { position: absolute; left: 730px; top: 410px; width: 460px; height: 460px; overflow: visible; }
-.agent__rings .arc { fill: none; stroke-width: 64; stroke-linecap: butt; }
-.agent__rings .track { fill: none; stroke: rgba(0, 72, 121, 0.06); stroke-width: 64; }
-.agent__core {
-  position: absolute;
-  left: 960px;
-  top: 640px;
-  display: grid;
-  place-items: center;
-  align-content: center;
-  gap: 4px;
-  width: 210px;
-  height: 210px;
-  margin: -105px 0 0 -105px;
-  border-radius: 50%;
-  background: linear-gradient(150deg, var(--heritage), var(--navy));
-  color: #fff;
-  box-shadow: 0 30px 60px -24px rgba(0, 58, 110, 0.6);
-}
-.agent__core svg { width: 60px; height: 60px; }
-.agent__core b { font-size: 28px; }
-.agent__pin { position: absolute; width: 58px; height: 58px; margin: -29px 0 0 -29px; display: grid; place-items: center; border-radius: 50%; background: #fff; color: var(--heritage); box-shadow: 0 8px 20px -8px rgba(0, 58, 110, 0.5); }
-.agent__pin svg { width: 28px; height: 28px; }
-.part {
-  --p: clamp(0, calc(var(--build, 0) * 4 - var(--i)), 1);
-  position: absolute;
-  width: 470px;
-  opacity: var(--p);
-  transform: translateY(calc((1 - var(--p)) * 20px));
-}
-.part h3 { font-size: 34px; }
-.part h3 small { margin-right: 10px; font-size: 20px; letter-spacing: 0.12em; color: var(--accent); }
-.part p { margin-top: 6px; font-size: 24px; line-height: 1.35; color: var(--ink-soft); }
-.part--r { text-align: left; }
-.part--l { text-align: right; }
-.agent__pin { opacity: var(--p, 1); }
-.converge { position: absolute; left: 160px; right: 160px; bottom: 96px; display: flex; align-items: center; gap: 22px; padding: 20px 30px; border-radius: 22px; background: var(--heritage); color: rgba(255, 255, 255, 0.85); font-size: 25px; line-height: 1.35; }
-.converge svg { width: 34px; height: 34px; flex: none; color: #9fd0f7; }
-.converge strong { color: #fff; }
-
-/* =========================================================== data access == */
-.access { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
-.ask { position: absolute; left: 160px; top: 500px; width: 470px; }
-.ask__who { display: flex; align-items: center; gap: 16px; font-size: 24px; font-weight: 700; color: var(--ink-soft); }
-.ask__who .icon { background: var(--heritage); color: #fff; }
-.ask__bubble { margin-top: 18px; padding: 22px 26px; border-radius: 26px 26px 26px 6px; background: #fff; border: 1px solid var(--line); box-shadow: var(--shadow); font-size: 28px; line-height: 1.35; }
-.access__ai { position: absolute; left: 860px; top: 490px; width: 200px; text-align: center; }
-.access__ai .tok__orb { position: relative; left: auto; top: auto; width: 160px; height: 160px; margin: 0 auto; }
-.access__ai .tok__orb svg { width: 60px; height: 60px; }
-.query {
-  position: absolute;
-  left: 720px;
-  top: 730px;
-  width: 480px;
-  box-sizing: border-box;
-  padding: 18px 22px;
-  border-radius: 16px;
-  background: var(--navy);
-  color: #d5e9fa;
-  font: 19px/1.55 ui-monospace, "SF Mono", Menlo, monospace;
-}
-.query span { display: block; white-space: pre; opacity: clamp(0, calc(var(--t) * 3 - var(--i)), 1); }
-.query .k { color: #6cc4f5; }
-.query::before { content: "Query it writes"; position: absolute; left: 0; top: -34px; font: 700 17px "Familjen Grotesk", system-ui, sans-serif; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
-.db { position: absolute; left: 1470px; top: 480px; width: 250px; text-align: center; }
-.db svg { width: 190px; height: 220px; overflow: visible; }
-.db b { display: block; margin-top: 8px; font-size: 26px; }
-.db small { display: block; font-size: 21px; color: var(--ink-soft); }
-.wire { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; pointer-events: none; }
-.wire path { fill: none; stroke-linecap: round; }
-.wire .base { stroke: var(--sky-2); stroke-width: 5; }
-.wire .go { stroke: var(--blue); stroke-width: 5; }
-.answer {
-  position: absolute;
-  top: 520px;
-  left: 1440px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 20px;
-  border-radius: 999px;
-  background: var(--heritage);
-  color: #fff;
-  font-size: 24px;
-  font-weight: 700;
-  white-space: nowrap;
-  opacity: clamp(0, calc(var(--t) * 8), 1);
-  transform: translateX(calc(var(--t) * -820px));
-}
-.answer svg { width: 24px; height: 24px; }
-.notthis {
-  position: absolute;
-  left: 160px;
-  right: 160px;
-  bottom: 100px;
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  padding: 18px 28px;
-  border-radius: 22px;
-  border: 2px dashed rgba(0, 72, 121, 0.22);
-  font-size: 26px;
-  color: var(--ink-soft);
-}
-.notthis s { text-decoration: none; position: relative; }
-.notthis s::after { content: ""; position: absolute; left: -4px; right: -4px; top: 54%; height: 3px; border-radius: 2px; background: var(--heritage); transform-origin: left; transform: scaleX(var(--t)); }
-.notthis strong { margin-left: auto; color: var(--heritage); }
-.notthis .icon { width: 50px; height: 50px; background: #f1f4f7; color: var(--ink-soft); }
-.notthis .icon svg { width: 26px; height: 26px; }
-
-/* ============================================================ layers == */
-.gates { position: absolute; left: 160px; top: 470px; width: 1600px; height: 330px; }
-.gates__track { position: absolute; left: 0; top: -40px; width: 1600px; height: 6px; border-radius: 3px; background: var(--sky-2); }
-.gates__track i { position: absolute; inset: 0; border-radius: 3px; background: linear-gradient(90deg, var(--blue), var(--heritage)); transform-origin: left; transform: scaleX(var(--pass, 0)); }
-.gates__runner {
-  position: absolute;
-  top: -57px;
-  left: calc(var(--pass, 0) * 1560px);
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--heritage);
-  box-shadow: 0 0 0 8px rgba(61, 155, 232, 0.25);
-}
-.gate {
-  --g: clamp(0, calc(var(--pass, 0) * 4.8 - var(--i) * 1.05 - 0.2), 1);
-  position: absolute;
-  top: 0;
-  left: calc(var(--i) * 336px);
-  box-sizing: border-box;
-  width: 312px;
-  height: 330px;
-  padding: 26px 26px;
-  border-top: 6px solid color-mix(in srgb, var(--blue) calc(var(--g) * 100%), rgba(0, 72, 121, 0.12));
-}
-.gate .icon { transition: none; background: color-mix(in srgb, var(--heritage) calc(var(--g) * 100%), var(--sky)); color: color-mix(in srgb, #fff calc(var(--g) * 100%), var(--heritage)); }
-.gate small { display: block; margin-top: 18px; font-size: 18px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
-.gate h3 { margin-top: 4px; font-size: 31px; }
-.gate p { margin-top: 8px; font-size: 22px; line-height: 1.35; color: var(--ink-soft); }
-.vault { position: absolute; left: 1360px; top: 0; width: 240px; height: 330px; box-sizing: border-box; display: grid; place-items: center; align-content: center; gap: 12px; border-radius: 28px; background: linear-gradient(160deg, var(--heritage), var(--navy)); color: #fff; text-align: center; }
-.vault svg { width: 70px; height: 70px; }
-.vault b { font-size: 28px; }
-.vault small { font-size: 19px; color: rgba(255, 255, 255, 0.75); }
-.reframe { position: absolute; left: 160px; right: 160px; bottom: 100px; display: flex; align-items: baseline; gap: 26px; font-size: 40px; line-height: 1.2; font-weight: 700; }
-.reframe s { color: rgba(74, 98, 122, 0.55); text-decoration-thickness: 3px; font-weight: 600; white-space: nowrap; }
-
-/* ============================================================ pilot road == */
-.road { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
-.road path { fill: none; stroke-linecap: round; }
-.road .base { stroke: var(--sky-2); stroke-width: 16; }
-.road .go { stroke: url(#roadGrad); stroke-width: 16; }
-.road .dash { stroke: #fff; stroke-width: 3; stroke-dasharray: 14 18; opacity: 0.9; }
-.mile {
-  --m: clamp(0, calc((var(--t, 0) - var(--at)) * 9 + 0.2), 1);
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 0;
-  height: 0;
-}
-.mile__dot { position: absolute; left: -30px; top: -30px; width: 60px; height: 60px; display: grid; place-items: center; border-radius: 50%; background: #fff; color: var(--heritage); border: 4px solid color-mix(in srgb, var(--blue) calc(var(--m) * 100%), var(--sky-2)); box-sizing: border-box; font-size: 24px; font-weight: 700; }
-.mile__card { position: absolute; left: -170px; width: 340px; opacity: var(--m); transform: translateY(calc((1 - var(--m)) * 16px)); }
-.mile__card::before { content: ""; position: absolute; left: var(--stem, 170px); width: 0; border-left: 3px dotted rgba(13, 110, 177, 0.45); }
-.mile--up .mile__card::before { top: 100%; height: var(--gap); }
-.mile--down .mile__card::before { bottom: 100%; height: var(--gap); }
-.mile__card h3 { display: flex; align-items: center; gap: 12px; font-size: 30px; }
-.mile__card h3 svg { width: 30px; height: 30px; color: var(--accent); }
-.mile__card p { margin-top: 6px; font-size: 22px; line-height: 1.35; color: var(--ink-soft); }
-.mile--up .mile__card, .mile--down .mile__card { text-align: left; }
-
-/* ========================================================== champions == */
-.net { position: absolute; left: 880px; top: 150px; width: 900px; height: 860px; overflow: visible; }
-.net line { stroke: color-mix(in srgb, var(--blue) calc(var(--e) * 100%), rgba(0, 72, 121, 0.1)); stroke-width: calc(2px + var(--e) * 1.5px); }
-.net circle { fill: color-mix(in srgb, var(--accent) calc(var(--n) * 100%), #dfe9f3); }
-.net .champ { fill: var(--heritage); }
-.net .halo { fill: rgba(61, 155, 232, 0.18); transform-box: fill-box; transform-origin: center; }
-.page.is-current .net .halo { animation: halo 2.4s ease-out infinite; }
-@keyframes halo { from { transform: scale(0.6); opacity: 1; } to { transform: scale(1.8); opacity: 0; } }
-.net text { font: 700 17px "Familjen Grotesk", system-ui, sans-serif; letter-spacing: 0.1em; text-transform: uppercase; fill: var(--heritage); }
-.guide-note { position: absolute; left: 160px; top: 690px; width: 620px; box-sizing: border-box; padding: 28px 32px; }
-.guide-note h3 { display: flex; align-items: center; gap: 16px; font-size: 32px; }
-.guide-note p { margin-top: 12px; font-size: 24px; line-height: 1.4; color: var(--ink-soft); }
-.legend { position: absolute; left: 160px; top: 600px; display: flex; gap: 28px; font-size: 21px; color: var(--ink-soft); }
-.legend span { display: flex; align-items: center; gap: 10px; }
-.legend i { width: 18px; height: 18px; border-radius: 50%; }
-
-/* ============================================================== close == */
-.close__copy { position: absolute; left: 160px; top: 210px; width: 820px; }
-.close__copy h2 { font-size: 84px; line-height: 1.04; }
-.close__cta { position: absolute; left: 160px; top: 690px; width: 780px; }
-.close__cta p { font-size: 28px; line-height: 1.4; color: var(--ink-soft); }
-.close__cta a { display: inline-flex; align-items: center; gap: 12px; margin-top: 26px; padding: 16px 28px; border-radius: 999px; background: var(--heritage); color: #fff; font-size: 26px; font-weight: 700; text-decoration: none; transition: background 200ms var(--ease); }
-.close__cta a:hover { background: var(--accent); }
-.close__cta a svg { width: 26px; height: 26px; }
-.recap { position: absolute; left: 1060px; top: 184px; width: 700px; box-sizing: border-box; padding: 40px 44px; }
-.recap h3 { font-size: 22px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
-.recap ol { margin-top: 22px; display: grid; gap: 6px; }
-.recap li { display: flex; align-items: center; gap: 20px; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 27px; font-weight: 600; }
-.recap li:last-child { border-bottom: 0; }
-.recap li .icon { width: 56px; height: 56px; }
-.recap li .icon svg { width: 28px; height: 28px; }
-.recap li small { display: block; font-size: 21px; font-weight: 400; color: var(--ink-soft); }
-/* ============================================================ mindset == */
-/* Header ends ~y 374; column headings at y 410; three 150px rows + 2 x 22px gaps from y 452 to y 946. */
-.mind { position: absolute; left: 160px; right: 160px; top: 410px; --mind-cols: 290px 1fr 48px 1.08fr; }
-.mind-cols,
-.mind-row { display: grid; grid-template-columns: var(--mind-cols); column-gap: 26px; align-items: center; box-sizing: border-box; padding: 0 28px 0 32px; }
-.mind-cols { height: 42px; align-items: end; padding-bottom: 14px; }
-.mind-cols .label { margin: 0; font-size: 20px; line-height: 1; }
-.mind-cols .label:first-of-type { color: var(--ink-soft); }
-.mind-rows { display: grid; gap: 22px; }
-.mind-row { height: 150px; }
-.mind-name { display: flex; align-items: center; gap: 22px; font-size: 34px; font-weight: 700; color: var(--navy); letter-spacing: -0.01em; }
-.mind-before,
-.mind-after { display: flex; align-items: center; box-sizing: border-box; height: 102px; padding: 0 30px; border-radius: 18px; font-size: 28px; line-height: 1.3; }
-.mind-before { background: var(--sky); color: var(--ink-soft); }
-.mind-after { background: linear-gradient(150deg, var(--blue), var(--heritage)); color: #fff; font-weight: 700; }
-.mind-arrow { display: grid; place-items: center; color: var(--blue); }
-.mind-arrow svg { width: 44px; height: 44px; }
-.mind-arrow svg use { stroke-width: 2.4; }
 /* ====================================================== step 1 · the tools == */
 /* Two platforms side by side, each with its maker's logo, what is in its family, and the
    one advantage that sets it apart. */
@@ -1129,27 +515,26 @@ main { margin-left: var(--rail); }
 @keyframes mold-rise { from { transform: scaleY(0); } }
 .page.is-current .mold-col p, .page.is-current .mold-tag { animation: five-rise 700ms var(--ease) calc(300ms + var(--i) * 170ms) both; }
 
-/* How AI is priced: two boxes. Left, one job: a
-   report goes in as a stream of tokens and a summary comes out as another, with what input
-   and output mean and the total billed. Right, the price list by model size.
-   One line across the bottom says why it matters. */
-.tk { position: absolute; left: 160px; top: 430px; width: 1600px; height: 400px; display: grid; grid-template-columns: 1fr 520px; column-gap: 30px; }
-.tk-box { position: relative; box-sizing: border-box; padding: 30px 32px 0; }
-.tk-box > small { display: block; font-size: 18px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
-/* The job: a report in, a summary out, and the tokens in between shown as word pieces. */
-.tk-title { margin: -2px 0 0; font-size: 23px; line-height: 1.2; white-space: nowrap; color: var(--navy); }
-.tk-title span { color: var(--accent); }
-.tk-job { position: relative; box-sizing: border-box; padding: 28px 30px 0; background: linear-gradient(165deg, #ffffff 0%, #eef6fd 50%, #d9eafa 100%); }
-.tk-doc { position: absolute; top: 93px; box-sizing: border-box; width: 184px; height: 104px; display: grid; place-items: center; align-content: center; gap: 6px; border-radius: 18px; background: #fff; box-shadow: 0 14px 24px -16px rgba(0, 58, 110, 0.5), 0 0 0 1px var(--line); text-align: center; }
-.tk-doc--in { left: 30px; }
-.tk-doc--out { right: 30px; }
-.tk-doc svg { width: 30px; height: 30px; color: var(--accent); }
-.tk-doc b { font-size: 22px; line-height: 1.1; color: var(--navy); }
-.tk-ai { position: absolute; left: 50%; top: 91px; width: 108px; height: 108px; margin-left: -54px; display: grid; place-items: center; border-radius: 50%; background: linear-gradient(135deg, var(--heritage), var(--blue)); box-shadow: 0 0 0 9px rgba(61, 155, 232, 0.16), 0 0 0 19px rgba(61, 155, 232, 0.07), 0 18px 28px -14px rgba(0, 58, 110, 0.6); color: #fff; }
-.tk-ai b { font-size: 38px; letter-spacing: 0.02em; }
-.tk-stream { position: absolute; top: 126px; width: 222px; height: 38px; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); }
-.tk-stream--in { left: 226px; }
-.tk-stream--out { right: 226px; }
+/* Step 3 · Hold the task constant and compare usage costs. */
+.tk-example { display: inline-flex; align-items: baseline; gap: 14px; margin-left: 24px; font-size: 28px; color: var(--navy); }
+.tk-example span { display: flex; gap: 6px; }
+.tk-example b { padding: 3px 10px; border-radius: 9px; background: #a3cff5; }
+.tk-example b:first-child { background: #cfe5f9; --join: 26px; }
+.tk-example b:last-child { background: #79b8ee; --join: -26px; }
+.tk-example strong { color: var(--accent); }
+.page.is-current .tk-example b { animation: tk-split 1.6s var(--ease) both; }
+@keyframes tk-split {
+  0%, 35% { background: transparent; transform: translateX(var(--join, 0px)); }
+  85%, 100% { transform: translateX(0); }
+}
+.tk { position: absolute; inset: 398px 160px auto; }
+.tk-job { display: flex; align-items: center; justify-content: center; gap: 24px; height: 100px; }
+.tk-doc { display: grid; grid-template-columns: auto auto; column-gap: 16px; align-items: center; font-size: 28px; line-height: 1.25; }
+.tk-doc svg { grid-row: span 2; width: 52px; height: 52px; color: var(--accent); }
+.tk-doc span { color: var(--ink-soft); font-size: 22px; }
+.tk-ai { display: grid; place-items: center; width: 70px; height: 70px; border-radius: 50%; color: white; font-size: 28px;
+  background: linear-gradient(135deg, var(--heritage), var(--blue)); box-shadow: 0 0 0 7px #3d9be820, 0 0 0 14px #3d9be810; }
+.tk-stream { position: relative; width: 315px; height: 38px; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent); }
 .tk-stream span { position: absolute; top: 0; right: 0; display: flex; }
 .tk-stream b { flex: none; margin-right: 8px; padding: 7px 10px 9px; border-radius: 9px; font-size: 20px; line-height: 1; color: var(--navy); }
 .tk-stream b.a { background: #cfe5f9; }
@@ -1157,120 +542,84 @@ main { margin-left: var(--rail); }
 .tk-stream b.c { background: #79b8ee; }
 .page.is-current .tk-stream span { animation: tk-march 11s linear infinite; }
 @keyframes tk-march { from { transform: translateX(0); } to { transform: translateX(50%); } }
-.tk-n { position: absolute; top: 219px; width: 480px; font-size: 21px; line-height: 1.3; color: var(--ink-soft); }
-.tk-n b { display: flex; align-items: baseline; gap: 10px; margin-bottom: 2px; font-size: 27px; color: var(--navy); }
-.tk-n i { padding: 4px 10px; border-radius: 8px; font-style: normal; font-size: 16px; letter-spacing: 0.1em; transform: translateY(-3px); }
-.tk-n--in { left: 30px; }
-.tk-n--in i { background: var(--sky-2); color: var(--heritage); }
-.tk-n--out { right: 30px; text-align: right; }
-.tk-n--out b { justify-content: flex-end; }
-.tk-n--out i { background: var(--heritage); color: #fff; }
-/* The two closing statements sit on one baseline, in one size. */
-.tk-total { position: absolute; left: 30px; right: 30px; bottom: 24px; padding-top: 18px; border-top: 1px solid rgba(0, 72, 121, 0.18); display: flex; align-items: baseline; justify-content: space-between; font-size: 23px; line-height: 34px; color: var(--navy); }
-.tk-total em { font-style: normal; }
-.tk-total em b { display: inline-block; margin: 0 2px; padding: 0 8px; border-radius: 8px; font-size: 23px; line-height: 32px; color: var(--navy); }
-.tk-total em b:nth-child(1) { background: #cfe5f9; }
-.tk-total em b:nth-child(2) { background: #a3cff5; }
-.tk-total em b:nth-child(3) { background: #79b8ee; }
-.tk-total strong { font-size: 23px; }
-/* The prices. */
-.tk-head, .tk-row { display: grid; grid-template-columns: 160px 76px 76px 114px; column-gap: 10px; align-items: center; text-align: center; }
-.tk-head { margin-top: 14px; padding-bottom: 8px; font-size: 17px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); }
-.tk-row { position: relative; height: 52px; border-top: 1px solid var(--line); font-size: 23px; color: var(--ink-soft); }
-.tk-row h4 { margin: 0; font-size: 24px; white-space: nowrap; color: var(--navy); }
-.tk-row b { font-size: 30px; letter-spacing: -0.01em; color: var(--navy); }
-/* A small source note under a line, level with the divider in the card beside it. */
-.tk-foot { position: absolute; left: 32px; right: 32px; bottom: 18px; padding-top: 14px; border-top: 1px solid rgba(0, 72, 121, 0.18); font-size: 17px; line-height: 22px; text-align: center; text-wrap: balance; color: var(--ink-soft); }
-.tk-line { top: 884px; }
-.page.is-current .tk > * { animation: five-rise 700ms var(--ease) calc(150ms + var(--i) * 160ms) both; }
+.tk-bridge { margin-top: 8px; font-size: 28px; text-align: center; color: var(--ink-soft); }
+.tk-bridge strong { color: var(--navy); }
+.tk-bill { display: grid; grid-template-columns: 1fr 440px; overflow: hidden; margin-top: 24px; font-variant-numeric: tabular-nums; }
+.tk-chart { padding: 26px 44px 22px; }
+.tk-volume { display: flex; align-items: center; gap: 30px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+.tk-volume label { font-size: 30px; font-weight: 700; min-width: 475px; }
+.tk-volume strong { color: var(--accent); }
+.tk-scale { display: flex; gap: 14px; align-items: center; flex: 1; color: var(--ink-soft); font-size: 20px; font-weight: 600; }
+.tk-scale input { flex: 1; cursor: pointer; height: 42px; appearance: none; background: transparent; touch-action: pan-y; }
+.tk-scale input::-webkit-slider-runnable-track { height: 9px; border-radius: 9px; background: linear-gradient(to right, var(--accent) var(--fill), #dfecf7 var(--fill)); }
+.tk-scale input::-webkit-slider-thumb { appearance: none; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); border: 4px solid white; box-shadow: 0 1px 9px #00487966; margin-top: -11px; }
+.tk-scale input::-moz-range-track { height: 9px; background: #dfecf7; }
+.tk-scale input::-moz-range-progress { height: 9px; background: var(--accent); }
+.tk-scale input::-moz-range-thumb { width: 24px; height: 24px; background: var(--accent); border: 4px solid white; border-radius: 50%; }
+.tk-row { display: grid; grid-template-columns: 200px 1fr 165px; align-items: center; height: 60px; font-size: 26px; font-weight: 600; }
+.tk-row i { height: 26px; border-radius: 0 7px 7px 0; background: var(--bar); transform-origin: left; }
+.tk-row b { text-align: right; font-size: 32px; }
+.tk-impact { position: relative; display: grid; align-content: center; justify-items: center; color: white; text-align: center;
+  background: repeating-radial-gradient(circle at 115% -18%, transparent 0 18px, #89d5ff19 19px 20px), linear-gradient(150deg, #08649e, #0c2644 76%); }
+.tk-impact strong { font-size: 144px; letter-spacing: -0.035em; line-height: 1; }
+.tk-impact p { font-size: 27px; line-height: 1.22; }
+.tk-impact b { border-top: 1px solid #ffffff45; padding-top: 20px; margin-top: 24px; width: 80%; color: #a3e1ff; font-size: 35px; }
+.tk-line { top: 948px; font-size: 35px; }
 
-/* ===================================================== step 4 · build an AI-first culture == */
-.fig { display: block; overflow: visible; }
-.fig use { fill: currentColor; stroke: none; }
+/* Step 4 · The three pillars and two examples. */
+.pillars { position: absolute; inset: 425px 160px auto; display: grid; grid-template-columns: repeat(3,1fr); }
+.pillars li { text-align: center; padding: 0 38px; }
+.pillars li + li { border-left: 2px solid var(--line); }
+.pillars svg { display: block; width: 100%; height: 195px; margin-bottom: 24px; overflow: visible; }
+.pillars h3 { font-size: 38px; line-height: 1.12; margin: 12px 0 16px; }
+.pillars p { font-size: 27px; color: var(--ink-soft); line-height: 1.3; }
+.pillars .trace, .reach .trace { fill: none; stroke: var(--accent); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.page.is-current .pillars .trace, .page.is-current .reach .trace { stroke-dasharray: 1; animation: culture-draw 1.6s var(--ease) both; }
+@keyframes culture-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.culture-line { top: 922px; font-size: 36px; color: var(--heritage); }
+.reach { position: absolute; inset: 432px 160px auto; }
+.reach svg { display: block; width: 100%; height: 236px; overflow: visible; }
+.reach .trace { stroke-width: 14; }
+.reach .traveler { fill: white; stroke: #137fc6; stroke-width: 7; }
+.page.is-current .reach .traveler { offset-path: path("M176 188Q504 -108 800 188Q1096 -108 1424 188"); animation: cross-work 5s ease-in-out 1s infinite both; }
+@keyframes cross-work {
+  0% { offset-distance: 0%; opacity: 0; }
+  8%, 80% { opacity: 1; }
+  40%, 48% { offset-distance: 50%; }
+  90%, 100% { offset-distance: 100%; opacity: 0; }
+}
+.reach-copy { display: grid; grid-template-columns: 624px 624px; justify-content: center; text-align: center; }
+.reach-copy h3 { font-size: 36px; margin: 10px 0; }
+.reach-copy p { font-size: 27px; line-height: 1.3; color: var(--ink-soft); }
+.reach-end { position: absolute; top: 118px; width: 175px; text-align: center; font-size: 26px; font-weight: 700; }
+.reach-end:last-child { right: 0; }
 
-/* Their job is changing: the same five kinds of work, twice. Before AI, walls stand between them
-   and your part is one room. With AI, the walls are down and your part runs through all five. */
-.cw { position: absolute; left: 160px; top: 470px; width: 1600px; }
-.cw-row { display: grid; grid-template-columns: 250px 1fr; column-gap: 30px; align-items: center; height: 200px; }
-.cw-row + .cw-row { margin-top: 40px; }
-.cw-say b { display: block; font-size: 34px; line-height: 1.1; color: var(--navy); }
-.cw-say span { display: block; margin-top: 10px; font-size: 23px; line-height: 1.3; color: var(--ink-soft); }
-.cw-house { position: relative; height: 200px; border-radius: 22px; background: #f3f7fb; box-shadow: 0 0 0 1px var(--line), 0 24px 40px -30px rgba(0, 58, 110, 0.45); }
-.cw-reach { position: absolute; left: 10px; top: 10px; bottom: 10px; width: calc(20% - 20px); border-radius: 14px; background: var(--sky-2); }
-.cw-row--after .cw-reach { right: 10px; width: auto; background: linear-gradient(100deg, var(--heritage), var(--accent) 55%, var(--blue)); clip-path: inset(0 0 0 0 round 14px); }
-.cw-rooms { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); height: 100%; }
-.cw-rooms li { display: flex; flex-direction: column; align-items: center; padding-top: 32px; font-size: 23px; font-weight: 700; color: #8fa4b8; }
-.cw-rooms .icon { margin-bottom: 12px; background: #e4ebf2; color: #9fb2c5; }
-.cw-rooms li.is-mine { color: var(--navy); }
-.cw-rooms li.is-mine .icon { background: #fff; color: var(--heritage); }
-.cw-row--after .cw-rooms li { color: #fff; }
-.cw-row--after .cw-rooms .icon { background: #fff; color: var(--heritage); }
-.cw-wall { position: absolute; left: calc(var(--w) * 20%); top: -16px; bottom: 0; width: 14px; margin-left: -7px; border-radius: 5px 5px 2px 2px; background: linear-gradient(90deg, #1d4870, #4a78a1 50%, #1d4870); box-shadow: 0 8px 14px -6px rgba(0, 37, 64, 0.5); transform-origin: 50% 100%; }
-.cw-row--after .cw-wall { transform: scaleY(0); background: #a9cbe9; box-shadow: none; }
-.cw-fig { position: absolute; left: 24px; bottom: 10px; width: 58px; height: 76px; color: var(--heritage); }
-.cw-row--after .cw-fig { color: #fff; }
-.page.is-current .cw-row { animation: five-rise 700ms var(--ease) calc(150ms + var(--i) * 180ms) both; }
-.page.is-current .cw-row--after .cw-wall { animation: cw-fall 520ms cubic-bezier(0.55, 0, 0.8, 0.2) calc(950ms + var(--w) * 110ms) both; }
-@keyframes cw-fall { from { transform: none; background: #2b5a85; } }
-.page.is-current .cw-row--after .cw-reach { animation: cw-reach 1000ms var(--ease) 1450ms both; }
-@keyframes cw-reach { from { clip-path: inset(0 80% 0 0 round 14px); } }
-.page.is-current .cw-row--after .cw-rooms li:not(:first-child) { animation: cw-lit 400ms var(--ease) calc(1500ms + var(--w) * 170ms) both; }
-@keyframes cw-lit { from { color: #8fa4b8; } }
-
-/* Write it down, check in every quarter: one person's week, four quarters running. The tasks
-   take less of it each time and the blue, the time freed for bigger problems, grows. At the
-   right, what that person says at each check-in. */
-.cq { position: absolute; left: 160px; top: 456px; width: 1600px; }
-.cq-head, .cq-row { display: grid; grid-template-columns: 120px 1110px 1fr; column-gap: 34px; align-items: center; }
-.cq-head { margin-bottom: 8px; font-size: 18px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
-.cq-rows { position: relative; }
-.cq-rows::before { content: ""; position: absolute; left: 10px; top: 52px; bottom: 52px; width: 3px; margin-left: -1px; background: var(--sky-2); }
-.cq-row { height: 104px; }
-.cq-q { position: relative; display: flex; align-items: center; gap: 18px; font-size: 32px; font-weight: 700; color: var(--navy); }
-.cq-q::before { content: ""; width: 22px; height: 22px; border-radius: 50%; background: var(--heritage); box-shadow: 0 0 0 7px rgba(61, 155, 232, 0.2); }
-.cq-bar { display: flex; gap: 5px; height: 70px; }
-.cq-bar span { flex-basis: 0; min-width: 0; display: flex; align-items: center; padding: 0 12px; overflow: hidden; white-space: nowrap; border-radius: 12px; background: #d6e0ea; font-size: 21px; font-weight: 600; color: var(--navy); }
-.cq-bar span:nth-child(even) { background: #e4ebf2; }
-.cq-bar .cq-free { background: linear-gradient(100deg, var(--heritage), var(--accent) 60%, var(--blue)); color: #fff; font-weight: 700; clip-path: inset(0 0 0 0 round 12px); }
-.cq-say { justify-self: start; padding: 14px 20px; border-radius: 20px 20px 20px 5px; background: #fff; box-shadow: 0 16px 30px -18px rgba(0, 58, 110, 0.5), 0 0 0 1px var(--line); font-size: 22px; line-height: 1.25; color: var(--navy); }
-.page.is-current .cq-row { animation: five-rise 700ms var(--ease) calc(150ms + var(--i) * 150ms) both; }
-.page.is-current .cq-free { animation: cq-free 900ms var(--ease) calc(650ms + var(--i) * 150ms) both; }
-@keyframes cq-free { from { clip-path: inset(0 100% 0 0 round 12px); } }
-
-/* One person's win becomes everyone's: a few people who found something post it in one shared
-   chat, and from there it reaches everyone else. Dots run along the lines, left to right. */
-.cs-cap { position: absolute; top: 456px; font-size: 19px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
-.cs-lines { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; pointer-events: none; }
-.cs-lines .base { fill: none; stroke: var(--sky-2); stroke-width: 4; }
-.cs-lines .dots { fill: none; stroke: var(--blue); stroke-width: 7; stroke-linecap: round; stroke-dasharray: 0 14; }
-.page.is-current .cs-lines .dots { animation: flow 0.9s linear infinite; }
-.cs-maker { position: absolute; left: 188px; width: 76px; height: 100px; }
-.cs-maker .fig { width: 100%; height: 100%; color: var(--heritage); }
-.cs-spark { position: absolute; right: -18px; top: -8px; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; background: #f0b429; color: #fff; box-shadow: 0 0 0 5px rgba(240, 180, 41, 0.22); }
-.cs-spark svg { width: 22px; height: 22px; }
-.cs-spark use { stroke-width: 2.2; }
-.cs-chat { position: absolute; left: 620px; top: 506px; width: 560px; box-sizing: border-box; padding: 20px 22px 22px; }
-.cs-chat h3 { display: flex; align-items: center; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--line); font-size: 24px; color: var(--navy); }
-.cs-chat h3 .icon { width: 44px; height: 44px; }
-.cs-chat h3 .icon svg { width: 22px; height: 22px; }
-.cs-chat ul { margin-top: 16px; }
-.cs-chat li { display: flex; align-items: flex-start; gap: 12px; }
-.cs-chat li + li { margin-top: 12px; }
-.cs-av { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: var(--heritage); }
-.cs-av .fig { width: 20px; height: 26px; margin-top: 6px; color: #fff; }
-.cs-chat li p { padding: 10px 16px; border-radius: 5px 18px 18px 18px; background: var(--sky); font-size: 21px; line-height: 1.3; color: var(--navy); }
-.cs-crowd .fig { position: absolute; width: 58px; height: 76px; color: var(--accent); }
-.cs-crowd .fig.is-not-yet { color: #d3dde8; }
-.page.is-current .cs-maker { animation: five-rise 700ms var(--ease) calc(150ms + var(--i) * 140ms) both; }
-.page.is-current .cs-chat li { animation: five-rise 600ms var(--ease) calc(500ms + var(--i) * 160ms) both; }
-.page.is-current .cs-crowd .fig:not(.is-not-yet) { animation: cs-lit 500ms var(--ease) calc(1000ms + var(--d) * 70ms) both; }
-@keyframes cs-lit { from { color: #d3dde8; } }
+.habit { position: absolute; top: 412px; left: 160px; width: 1600px; height: 552px; }
+.habit-wheel { position: absolute; top: 0; left: 524px; width: 552px; height: 552px; }
+.habit-wheel path { fill: none; stroke-width: 36; stroke: currentColor; }
+.habit-wheel polygon { fill: currentColor; }
+.habit-wheel .orbit { fill: none; stroke: #fff; stroke-width: 7; stroke-linecap: round; stroke-dasharray: 5 95; opacity: .8; }
+.page.is-current .orbit { animation: orbit-work 10s linear infinite; }
+@keyframes orbit-work { to { stroke-dashoffset: -100; } }
+.habit-center { position: absolute; top: 87px; left: 611px; width: 378px; height: 378px; display: grid; align-content: center; justify-items: center; text-align: center; border-radius: 50%; background: radial-gradient(circle at 50% 0%, #2177b9, #0c345a 72%); color: white; box-shadow: 0 16px 40px #0b477b29; }
+.habit-center svg { width: 74px; height: 74px; color: #a9dfff; }
+.habit-center h3 { font-size: 31px; margin: 10px 0 12px; line-height: 1.12; }
+.habit-center p { font-size: 24px; line-height: 1.25; color: #e2f3ff; }
+.habit li { position: absolute; width: 505px; }
+.habit li:nth-child(1), .habit li:nth-child(4) { left: 0; text-align: right; }
+.habit li:nth-child(2), .habit li:nth-child(3) { right: 0; }
+.habit li:nth-child(-n+2) { top: 64px; }
+.habit li:nth-child(n+3) { top: 318px; }
+.habit h4 { margin: 6px 0 10px; font-size: 37px; line-height: 1.12; letter-spacing: -.015em; }
+.habit li p { color: var(--ink-soft); font-size: 27px; line-height: 1.3; }
+.habit .tag { color: var(--accent); }
 
 /* ============================================================ the five steps == */
 /* A staircase: five cards, each on a pedestal one step higher
    than the last, the number faint on the pedestal. The blue deepens as it climbs.
    The steps rise in turn when the page arrives. */
 .five-head { max-width: 900px; }
+.five-head .sub { max-width: 610px; text-wrap: balance; }
 .five { position: absolute; left: 160px; bottom: 80px; width: 1600px; height: 820px; }
 .five-step {
   position: absolute;
@@ -1405,34 +754,21 @@ main { margin-left: var(--rail); }
   <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
   <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12.5h5"/></symbol>
-  <symbol id="i-build" viewBox="0 0 24 24"><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/><rect x="8" y="3" width="8" height="8" rx="1.5"/></symbol>
-  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
-  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></symbol>
   <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><path d="M12 15v2"/></symbol>
-  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
   <symbol id="i-data" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.5"/><path d="M4.5 5.5v13c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-13"/><path d="M4.5 12c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5"/></symbol>
-  <symbol id="p-person" viewBox="0 0 160 210"><circle cx="80" cy="46" r="36"/><path d="M18 210V152a62 62 0 0 1 124 0v58z"/></symbol>
+
+
   <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/><path d="M9.5 13h6M9.5 17h6"/></symbol>
   <symbol id="i-rules" viewBox="0 0 24 24"><path d="M10 6h10M10 12h10M10 18h10"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5 2.5-2.5M3.5 18l1.5 1.5 2.5-2.5"/></symbol>
   <symbol id="i-people" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><path d="M5.8 20c.8-3.5 3.2-5.4 6.2-5.4s5.4 1.9 6.2 5.4"/><circle cx="4.6" cy="10" r="2.1"/><path d="M1.4 17.6c.4-2 1.5-3.2 3.2-3.6"/><circle cx="19.4" cy="10" r="2.1"/><path d="M22.6 17.6c-.4-2-1.5-3.2-3.2-3.6"/></symbol>
-<symbol id="i-team" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><circle cx="5" cy="17" r="2.5"/><circle cx="19" cy="17" r="2.5"/><path d="M12 10v3M10 13.5l-3.2 2M14 13.5l3.2 2"/></symbol>
   <symbol id="i-learn" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c1.5 1.5 3.5 2.5 6 2.5s4.5-1 6-2.5v-5"/><path d="M22 9v6"/></symbol>
   <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0 5 5L18 13a5 5 0 0 1-5.3 1.1L6.5 20.3a2 2 0 0 1-2.8-2.8l6.2-6.2A5 5 0 0 1 11 6l1.7-1.7a4 4 0 0 0 2 2z"/></symbol>
-  <symbol id="i-measure" viewBox="0 0 24 24"><path d="M4 4v16h16"/><path d="M8.5 16v-4M12.5 16V9M16.5 16V6"/></symbol>
-  <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 4v16M8 20h8M4.5 7h15"/><path d="M4.5 7L2 13a2.5 2.5 0 0 0 5 0zM19.5 7L17 13a2.5 2.5 0 0 0 5 0z"/></symbol>
-  <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M11 3l1.9 5.6L18.5 10.5l-5.6 1.9L11 18l-1.9-5.6L3.5 10.5l5.6-1.9z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></symbol>
   <symbol id="i-code" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></symbol>
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5V5a2 2 0 0 1 2-2h14v15H6a2 2 0 0 0-2 2 2 2 0 0 0 2 2h14"/><path d="M8.5 7.5h7"/></symbol>
-  <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></symbol>
   <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></symbol>
-  <symbol id="i-hand" viewBox="0 0 24 24"><path d="M7 11.5V6.5a1.5 1.5 0 0 1 3 0v4"/><path d="M10 10V4.5a1.5 1.5 0 0 1 3 0V10"/><path d="M13 10V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M16 11V8.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6.5 7-3 0-4.5-1.5-6-4l-2-3.5a1.5 1.5 0 0 1 2.5-1.5L7 13.5"/></symbol>
-  <symbol id="i-sheet" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M3.5 9h17M3.5 14.5h17M9.5 4v16"/></symbol>
   <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></symbol>
-  <symbol id="i-clip" viewBox="0 0 24 24"><path d="M20 11.5l-8.3 8.3a5 5 0 0 1-7.1-7.1l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4L15 7"/></symbol>
   <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h12l-2.5 4.5L17 13H5"/></symbol>
-  <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/><circle cx="12" cy="17" r="1.2"/></symbol>
-  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
   <symbol id="i-up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
@@ -1440,8 +776,6 @@ main { margin-left: var(--rail); }
   <symbol id="i-slides" viewBox="0 0 24 24"><rect x="3.5" y="4" width="7.5" height="6.5" rx="1.5"/><rect x="13" y="4" width="7.5" height="6.5" rx="1.5"/><rect x="3.5" y="13.5" width="7.5" height="6.5" rx="1.5"/><rect x="13" y="13.5" width="7.5" height="6.5" rx="1.5"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15"/><path d="M9.5 7V4.5h5V7"/><path d="M6.5 7l1 13.5h9l1-13.5"/><path d="M10.5 11v6M13.5 11v6"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
-  <symbol id="i-building" viewBox="0 0 24 24"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16"/><path d="M15 9h4a1 1 0 0 1 1 1v11"/><path d="M3 21h18"/><path d="M8 8h3M8 12h3M8 16h3"/></symbol>
-  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></symbol>
 </svg>
 
 <button class="pages-btn" type="button" aria-controls="pages" aria-expanded="false" aria-label="All slides" title="All slides (O)"><svg><use href="#i-slides"/></svg></button>
@@ -1577,6 +911,7 @@ main { margin-left: var(--rail); }
       <header class="head five-head">
         <p class="label">How to get there</p>
         <h2>Five steps to becoming AI&#8209;native.</h2>
+        <p class="sub">Here’s what I learned from rolling out AI to a team of 50.</p>
       </header>
       <div class="five">
         <div class="five-step" style="--i:0" data-n="1">
@@ -1779,700 +1114,222 @@ main { margin-left: var(--rail); }
       <header class="head head--wide">
         <p class="label">Step 3 · Learn to work with AI</p>
         <h2>Your people decide your AI bill.</h2>
-        <p class="sub">Every model has a different price. People who understand how it works pick the right one for the job.</p>
+        <p class="sub">AI measures text in tokens. A token can be a word or part of one. <span class="tk-example" aria-label="For example, Summarize can split into three tokens"><span aria-hidden="true"><b>Sum</b><b>mar</b><b>ize</b></span> <strong aria-hidden="true">= 3 tokens</strong></span></p>
       </header>
       <div class="tk">
-        <article class="tk-job card" style="--i:0">
-          <h3 class="tk-title">Say you summarize a 100&#8209;page report into 2 pages. <span>This is the bill, counted in tokens.</span></h3>
-          <div class="tk-doc tk-doc--in"><svg><use href="#i-doc"/></svg><b>100&#8209;page report</b></div>
+        <div class="tk-job">
+          <div class="tk-doc"><svg><use href="#i-doc"/></svg><b>100-page report</b><span>AI reads 70,000 tokens</span></div>
           <div class="tk-stream tk-stream--in" aria-hidden="true"><span><b class="a">Revenue</b><b class="a">grew</b><b class="b">strong</b><b class="c">ly</b><b class="a">this</b><b class="a">quarter</b><b class="a">Revenue</b><b class="a">grew</b><b class="b">strong</b><b class="c">ly</b><b class="a">this</b><b class="a">quarter</b></span></div>
           <div class="tk-ai"><b>AI</b></div>
           <div class="tk-stream tk-stream--out" aria-hidden="true"><span><b class="a">Revenue</b><b class="b">increas</b><b class="c">ed</b><b class="a">this</b><b class="a">quarter</b><b class="a">Revenue</b><b class="b">increas</b><b class="c">ed</b><b class="a">this</b><b class="a">quarter</b></span></div>
-          <div class="tk-doc tk-doc--out"><svg><use href="#i-doc"/></svg><b>2&#8209;page summary</b></div>
-          <p class="tk-n tk-n--in"><b><i>INPUT</i>70,000 tokens</b>Everything it reads: your question and your files.</p>
-          <p class="tk-n tk-n--out"><b>3,000 tokens<i>OUTPUT</i></b>Everything it thinks, and everything it writes back.</p>
-          <p class="tk-total"><span>A token is a piece of a word: <em><b>Sum</b><b>mar</b><b>ize</b></em> is 3 tokens.</span><strong>You are billed for both: 73,000 tokens.</strong></p>
-        </article>
-        <article class="tk-box card" style="--i:1">
-          <small>The price, per million tokens</small>
-          <div class="tk-head"><span>Model</span><span>In</span><span>Out</span><span>10,000 jobs</span></div>
-          <div class="tk-row"><h4>Small</h4><span>$0.10</span><span>$0.50</span><b>$85</b></div>
-          <div class="tk-row"><h4>Everyday</h4><span>$2</span><span>$10</span><b>$1,700</b></div>
-          <div class="tk-row"><h4>Top</h4><span>$4</span><span>$20</span><b>$3,400</b></div>
-          <div class="tk-row"><h4>Most capable</h4><span>$8</span><span>$40</span><b>$6,800</b></div>
-          <p class="tk-foot">Real prices for real models from Anthropic, OpenAI and Google, as of December 2026.</p>
-        </article>
-      </div>
-      <p class="mold-line tk-line">Same job, 80 times the price. Teach your people which model to pick.</p>
-    </div></div>
-  </section>
-
-  <!-- Step 4 · Build an AI-first culture: their job is changing; write it down and check in; share what works; champions -->
-  <section class="page" id="culture-roles" data-short="Their Job Is Changing" data-chapter="4 · Build an AI-first culture" data-stops="0">
-    <div class="stage"><div class="frame">
-      <header class="head head--wide">
-        <p class="label">Step 4 · Build an AI&#8209;first culture</p>
-        <h2>Tell your people their job is changing.</h2>
-        <p class="sub">AI takes away the technical limits on what one person can do. Each person can now take a problem from start&nbsp;to&nbsp;finish, not just their part of it.</p>
-      </header>
-      <div class="cw">
-        <div class="cw-row cw-row--before" style="--i:0">
-          <p class="cw-say"><b>Before AI</b><span>You do your part, then hand it on.</span></p>
-          <div class="cw-house">
-            <div class="cw-reach"></div>
-            <ul class="cw-rooms"><li class="is-mine" style="--w:0"><span class="icon"><svg><use href="#i-doc"/></svg></span>Writing</li><li style="--w:1"><span class="icon"><svg><use href="#i-sheet"/></svg></span>Numbers</li><li style="--w:2"><span class="icon"><svg><use href="#i-slides"/></svg></span>Design</li><li style="--w:3"><span class="icon"><svg><use href="#i-code"/></svg></span>Code</li><li style="--w:4"><span class="icon"><svg><use href="#i-book"/></svg></span>Research</li></ul>
-            <i class="cw-wall" style="--w:1"></i><i class="cw-wall" style="--w:2"></i><i class="cw-wall" style="--w:3"></i><i class="cw-wall" style="--w:4"></i>
-            <svg class="fig cw-fig" viewBox="0 0 160 210" aria-hidden="true"><use href="#p-person"/></svg>
-          </div>
+          <div class="tk-doc"><svg><use href="#i-doc"/></svg><b>2-page summary</b><span>AI writes 3,000 tokens</span></div>
         </div>
-        <div class="cw-row cw-row--after" style="--i:1">
-          <p class="cw-say"><b>With AI</b><span>You take the whole problem.</span></p>
-          <div class="cw-house">
-            <div class="cw-reach"></div>
-            <ul class="cw-rooms"><li style="--w:0"><span class="icon"><svg><use href="#i-doc"/></svg></span>Writing</li><li style="--w:1"><span class="icon"><svg><use href="#i-sheet"/></svg></span>Numbers</li><li style="--w:2"><span class="icon"><svg><use href="#i-slides"/></svg></span>Design</li><li style="--w:3"><span class="icon"><svg><use href="#i-code"/></svg></span>Code</li><li style="--w:4"><span class="icon"><svg><use href="#i-book"/></svg></span>Research</li></ul>
-            <i class="cw-wall" style="--w:1"></i><i class="cw-wall" style="--w:2"></i><i class="cw-wall" style="--w:3"></i><i class="cw-wall" style="--w:4"></i>
-            <svg class="fig cw-fig" viewBox="0 0 160 210" aria-hidden="true"><use href="#p-person"/></svg>
-          </div>
-        </div>
-      </div>
-    </div></div>
-  </section>
-
-  <section class="page" id="culture-track" data-short="Write It Down, Check In" data-chapter="4 · Build an AI-first culture" data-stops="0">
-    <div class="stage"><div class="frame">
-      <header class="head head--wide">
-        <p class="label">Step 4 · Build an AI&#8209;first culture</p>
-        <h2>Write it down. Check in every quarter.</h2>
-        <p class="sub">Each person lists their tasks and how long they take. Every quarter, see what got faster and how they feel.</p>
-      </header>
-      <div class="cq">
-        <div class="cq-head"><span>Check&#8209;in</span><span>One person&#8217;s week</span><span>What they say</span></div>
-        <div class="cq-rows">
-          <div class="cq-row" style="--i:0"><p class="cq-q">Q1</p><div class="cq-bar"><span style="flex-grow:30">Reports</span><span style="flex-grow:25">Emails</span><span style="flex-grow:20">Notes</span><span style="flex-grow:25">Research</span></div><p class="cq-say">Not sure where to start.</p></div>
-          <div class="cq-row" style="--i:1"><p class="cq-q">Q2</p><div class="cq-bar"><span style="flex-grow:17">Reports</span><span style="flex-grow:20">Emails</span><span style="flex-grow:12">Notes</span><span style="flex-grow:23">Research</span><span class="cq-free" style="flex-grow:28">Time for bigger problems</span></div><p class="cq-say">My reports are faster.</p></div>
-          <div class="cq-row" style="--i:2"><p class="cq-q">Q3</p><div class="cq-bar"><span style="flex-grow:11">Reports</span><span style="flex-grow:15">Emails</span><span style="flex-grow:8">Notes</span><span style="flex-grow:20">Research</span><span class="cq-free" style="flex-grow:46">Time for bigger problems</span></div><p class="cq-say">I built my own workflow.</p></div>
-          <div class="cq-row" style="--i:3"><p class="cq-q">Q4</p><div class="cq-bar"><span style="flex-grow:8">Reports</span><span style="flex-grow:11">Emails</span><span style="flex-grow:7">Notes</span><span style="flex-grow:15">Research</span><span class="cq-free" style="flex-grow:59">Time for bigger problems</span></div><p class="cq-say">I&#8217;m taking on new work.</p></div>
-        </div>
-      </div>
-    </div></div>
-  </section>
-
-  <section class="page" id="culture-share" data-short="One Win Becomes Everyone&#8217;s" data-chapter="4 · Build an AI-first culture" data-stops="0">
-    <div class="stage"><div class="frame">
-      <header class="head head--wide">
-        <p class="label">Step 4 · Build an AI&#8209;first culture</p>
-        <h2>One person&#8217;s win becomes everyone&#8217;s.</h2>
-        <p class="sub">Give people one place to share what worked, like a group chat. Over time it becomes a library of how your company gets things done with AI.</p>
-      </header>
-      <svg class="cs-lines" viewBox="0 0 1920 1080" aria-hidden="true"><path class="base" d="M282 578C450 578 450 600 616 600"/><path class="base" d="M282 718C450 718 450 700 616 700"/><path class="base" d="M282 858C450 858 450 800 616 800"/><path class="base" d="M1184 700C1262 700 1262 550 1340 550"/><path class="base" d="M1184 700C1262 700 1262 650 1340 650"/><path class="base" d="M1184 700C1262 700 1262 750 1340 750"/><path class="base" d="M1184 700C1262 700 1262 850 1340 850"/><path class="dots" d="M282 578C450 578 450 600 616 600"/><path class="dots" d="M282 718C450 718 450 700 616 700"/><path class="dots" d="M282 858C450 858 450 800 616 800"/><path class="dots" d="M1184 700C1262 700 1262 550 1340 550"/><path class="dots" d="M1184 700C1262 700 1262 650 1340 650"/><path class="dots" d="M1184 700C1262 700 1262 750 1340 750"/><path class="dots" d="M1184 700C1262 700 1262 850 1340 850"/></svg>
-      <p class="cs-cap" style="left:160px">Someone finds a faster way</p>
-      <p class="cs-cap" style="left:620px">They post it where everyone can see</p>
-      <p class="cs-cap" style="left:1350px">Everyone else uses it</p>
-      <div class="cs-maker" style="top:528px;--i:0"><svg class="fig" viewBox="0 0 160 210" aria-hidden="true"><use href="#p-person"/></svg><span class="cs-spark"><svg><use href="#i-sparkle"/></svg></span></div>
-      <div class="cs-maker" style="top:668px;--i:1"><svg class="fig" viewBox="0 0 160 210" aria-hidden="true"><use href="#p-person"/></svg><span class="cs-spark"><svg><use href="#i-sparkle"/></svg></span></div>
-      <div class="cs-maker" style="top:808px;--i:2"><svg class="fig" viewBox="0 0 160 210" aria-hidden="true"><use href="#p-person"/></svg><span class="cs-spark"><svg><use href="#i-sparkle"/></svg></span></div>
-      <div class="cs-chat card">
-        <h3><span class="icon"><svg><use href="#i-chat"/></svg></span>AI wins</h3>
-        <ul>
-          <li style="--i:0"><span class="cs-av"><svg class="fig" viewBox="0 0 160 210" aria-hidden="true"><use href="#p-person"/></svg></span><p>Call notes into a follow&#8209;up email, in one step.</p></li>
-          <li style="--i:1"><span class="cs-av"><svg class="fig" viewBox="0 0 160 210" aria-hidden="true"><use href="#p-person"/></svg></span><p>A weekly report straight from the raw numbers.</p></li>
-          <li style="--i:2"><span class="cs-av"><svg class="fig" viewBox="0 0 160 210" aria-hidden="true"><use href="#p-person"/></svg></span><p>A first draft of a proposal from last year&#8217;s.</p></li>
-          <li style="--i:3"><span class="cs-av"><svg class="fig" viewBox="0 0 160 210" aria-hidden="true"><use href="#p-person"/></svg></span><p>A long contract boiled down to one page.</p></li>
-        </ul>
-      </div>
-      <div class="cs-crowd" aria-hidden="true">
-        <svg class="fig" viewBox="0 0 160 210" style="left:1350px;top:512px;--d:0"><use href="#p-person"/></svg>
-        <svg class="fig" viewBox="0 0 160 210" style="left:1434px;top:512px;--d:1"><use href="#p-person"/></svg>
-        <svg class="fig" viewBox="0 0 160 210" style="left:1518px;top:512px;--d:2"><use href="#p-person"/></svg>
-        <svg class="fig" viewBox="0 0 160 210" style="left:1602px;top:512px;--d:3"><use href="#p-person"/></svg>
-        <svg class="fig is-not-yet" viewBox="0 0 160 210" style="left:1686px;top:512px;--d:4"><use href="#p-person"/></svg>
-        <svg class="fig" viewBox="0 0 160 210" style="left:1350px;top:612px;--d:1"><use href="#p-person"/></svg>
-        <svg class="fig" viewBox="0 0 160 210" style="left:1434px;top:612px;--d:2"><use href="#p-person"/></svg>
-        <svg class="fig" viewBox="0 0 160 210" style="left:1518px;top:612px;--d:3"><use href="#p-person"/></svg>
-        <svg class="fig" viewBox="0 0 160 210" style="left:1602px;top:612px;--d:4"><use href="#p-person"/></svg>
-        <svg class="fig" viewBox="0 0 160 210" style="left:1686px;top:612px;--d:5"><use href="#p-person"/></svg>
-        <svg class="fig" viewBox="0 0 160 210" style="left:1350px;top:712px;--d:2"><use href="#p-person"/></svg>
-        <svg class="fig" viewBox="0 0 160 210" style="left:1434px;top:712px;--d:3"><use href="#p-person"/></svg>
-        <svg class="fig" viewBox="0 0 160 210" style="left:1518px;top:712px;--d:4"><use href="#p-person"/></svg>
-        <svg class="fig is-not-yet" viewBox="0 0 160 210" style="left:1602px;top:712px;--d:5"><use href="#p-person"/></svg>
-        <svg class="fig" viewBox="0 0 160 210" style="left:1686px;top:712px;--d:6"><use href="#p-person"/></svg>
-        <svg class="fig" viewBox="0 0 160 210" style="left:1350px;top:812px;--d:3"><use href="#p-person"/></svg>
-        <svg class="fig" viewBox="0 0 160 210" style="left:1434px;top:812px;--d:4"><use href="#p-person"/></svg>
-        <svg class="fig" viewBox="0 0 160 210" style="left:1518px;top:812px;--d:5"><use href="#p-person"/></svg>
-        <svg class="fig" viewBox="0 0 160 210" style="left:1602px;top:812px;--d:6"><use href="#p-person"/></svg>
-        <svg class="fig is-not-yet" viewBox="0 0 160 210" style="left:1686px;top:812px;--d:7"><use href="#p-person"/></svg>
-      </div>
-    </div></div>
-  </section>
-
-  <section class="page" id="champions" data-short="Champions" data-chapter="4 · Build an AI-first culture" data-stops="0 1 1.4">
-    <div class="stage"><div class="frame">
-      <header class="head head--narrow">
-        <p class="label">Step 4 · Build an AI&#8209;first culture</p>
-        <h2>Adoption spreads through people.</h2>
-        <p class="sub">Not through announcements. A few credible champions show everyone else what's possible.</p>
-      </header>
-      <p class="legend rise" data-cue="-0.4 0"><span><i style="background:#004879"></i>Champion</span><span><i style="background:#0d6eb1"></i>Using it</span><span><i style="background:#dfe9f3"></i>Not yet</span></p>
-      <svg class="net" viewBox="0 0 900 860" data-cue="0.05 1" data-var="spread" aria-hidden="true"></svg>
-      <div class="guide-note card rise" data-cue="1.05 1.4">
-        <h3><span class="icon"><svg><use href="#i-compass"/></svg></span>Plus someone to guide it</h3>
-        <p>Inside or outside, their job is the same: teach the mindset, connect the tools to real work, and keep the rollout practical.</p>
-      </div>
-    </div></div>
-  </section>
-
-  <!-- 3 · Digital twin -->
-  <!-- How to get started · Mindset first -->
-  <section class="page" id="mindset" data-short="Mindset First" data-chapter="How to think about AI" data-stops="0">
-    <div class="stage"><div class="frame">
-      <header class="head head--wide">
-        <p class="label">How to get started</p>
-        <h2>It starts with mindset, not tools.</h2>
-        <p class="sub">The tools are the easy part. The hard part is getting people to rethink how they work.</p>
-      </header>
-      <div class="mind">
-        <div class="mind-cols" aria-hidden="true">
-          <span></span>
-          <p class="label">Before</p>
-          <span></span>
-          <p class="label">AI&#8209;native</p>
-        </div>
-        <ul class="mind-rows">
-          <li class="mind-row card">
-            <div class="mind-name"><span class="icon"><svg><use href="#i-bulb"/></svg></span>Mindset</div>
-            <p class="mind-before">AI is something I try now and then.</p>
-            <span class="mind-arrow"><svg><use href="#i-arrow"/></svg></span>
-            <p class="mind-after">AI is how I get my work done.</p>
-          </li>
-          <li class="mind-row card">
-            <div class="mind-name"><span class="icon"><svg><use href="#i-team"/></svg></span>Culture</div>
-            <p class="mind-before">A few people experiment on their own.</p>
-            <span class="mind-arrow"><svg><use href="#i-arrow"/></svg></span>
-            <p class="mind-after">Everyone shares what works.</p>
-          </li>
-          <li class="mind-row card">
-            <div class="mind-name"><span class="icon"><svg><use href="#i-compass"/></svg></span>Your role</div>
-            <p class="mind-before">I do every step myself.</p>
-            <span class="mind-arrow"><svg><use href="#i-arrow"/></svg></span>
-            <p class="mind-after">I direct the work and judge the result.</p>
-          </li>
-        </ul>
-      </div>
-    </div></div>
-  </section>
-
-  <section class="page" id="twin" data-short="Your Digital Twin" data-chapter="How to think about AI" data-stops="0 0.9">
-    <div class="stage"><div class="frame">
-      <header class="head head--wide">
-        <p class="label">1 · How to think about AI</p>
-        <h2>Your digital twin, not your replacement.</h2>
-        <p class="sub">AI takes the tedious, technical work. You keep the judgment.</p>
-      </header>
-      <div class="twin" data-cue="0.05 0.9">
-        <svg class="twin__link" viewBox="0 0 520 20" aria-hidden="true"><line x1="10" y1="10" x2="510" y2="10"/></svg>
-        <div class="twin__who twin__who--you">
-          <div class="twin__face"><svg><use href="#i-person"/></svg></div>
-          <h3>You keep</h3>
-          <p>What makes the call a good one</p>
-        </div>
-        <div class="twin__who twin__who--ai">
-          <div class="twin__face"><svg><use href="#i-sparkle"/></svg></div>
-          <h3>Your AI twin takes</h3>
-          <p>The work that slows you down</p>
-        </div>
-        <div class="twin__chip" style="--i:0;--x:560px;--y:660px;--dx:400px;--dy:90px;--r:-6deg"><svg><use href="#i-book"/></svg>Domain knowledge</div>
-        <div class="twin__chip twin__chip--ai" style="--i:1;--x:1360px;--y:660px;--dx:-400px;--dy:110px;--r:5deg"><svg><use href="#i-code"/></svg>Formulas and code</div>
-        <div class="twin__chip" style="--i:2;--x:560px;--y:738px;--dx:400px;--dy:20px;--r:4deg"><svg><use href="#i-compass"/></svg>Judgment</div>
-        <div class="twin__chip twin__chip--ai" style="--i:3;--x:1360px;--y:738px;--dx:-400px;--dy:50px;--r:-3deg"><svg><use href="#i-doc"/></svg>First drafts</div>
-        <div class="twin__chip" style="--i:4;--x:560px;--y:816px;--dx:400px;--dy:-30px;--r:-2deg"><svg><use href="#i-team"/></svg>Relationships</div>
-        <div class="twin__chip twin__chip--ai" style="--i:5;--x:1360px;--y:816px;--dx:-400px;--dy:-40px;--r:7deg"><svg><use href="#i-sheet"/></svg>Data cleanup</div>
-        <div class="twin__chip" style="--i:6;--x:560px;--y:894px;--dx:400px;--dy:-100px;--r:6deg"><svg><use href="#i-bulb"/></svg>Taste and ideas</div>
-        <div class="twin__chip twin__chip--ai" style="--i:7;--x:1360px;--y:894px;--dx:-400px;--dy:-120px;--r:-5deg"><svg><use href="#i-repeat"/></svg>Repetitive steps</div>
-      </div>
-    </div></div>
-  </section>
-
-  <!-- 4 · Read and write -->
-  <section class="page" id="read-write" data-short="Read-and-Write AI" data-chapter="How to think about AI" data-stops="0 0.7">
-    <div class="stage"><div class="frame">
-      <header class="head head--wide">
-        <p class="label">1 · How to think about AI</p>
-        <h2>From read&#8209;only to read&#8209;and&#8209;write.</h2>
-        <p class="sub">The first wave summarized and rewrote. Today's AI builds, runs and delivers.</p>
-      </header>
-      <div class="duo">
-        <div class="duo__card">
-          <p class="tag">Read-only</p>
-          <h3>It answers</h3>
-          <div class="chat">
-            <p class="chat__me">Summarize this email thread.</p>
-            <p class="chat__ai">Three points: the deal closes Friday, legal needs the lease, and pricing is still open.</p>
-          </div>
-          <p class="duo__foot">Helpful. You still do the work.</p>
-        </div>
-        <div class="duo__card duo__card--agent" data-on="0.3">
-          <p class="tag">Read-and-write</p>
-          <h3>It does the work</h3>
-          <div class="task"><svg><use href="#i-doc"/></svg>Build the monthly rent report</div>
-          <ul class="checks">
-            <li style="--i:0"><span class="tick"><svg><use href="#i-check"/></svg></span>Pulled the numbers</li>
-            <li style="--i:1"><span class="tick"><svg><use href="#i-check"/></svg></span>Built the analysis</li>
-            <li style="--i:2"><span class="tick"><svg><use href="#i-check"/></svg></span>Made the charts and the draft</li>
-            <li class="checks__human" style="--i:3"><span class="tick"><svg><use href="#i-person"/></svg></span>You review and sign off</li>
-          </ul>
-          <p class="duo__foot">People become orchestrators.</p>
-        </div>
-      </div>
-    </div></div>
-  </section>
-
-  <!-- 5 · Articulation -->
-  <section class="page" id="articulation" data-short="Articulation" data-chapter="How to think about AI" data-stops="0 0.7 1.4">
-    <div class="stage"><div class="frame">
-      <header class="head head--wide">
-        <p class="label">1 · An example: a monthly Excel process</p>
-        <h2>Articulation is the new skill.</h2>
-        <p class="sub">The clearer you explain the work, the more AI can take off your plate.</p>
-      </header>
-      <div class="flow4">
-        <svg class="flow4__line" viewBox="0 0 1600 20" preserveAspectRatio="none" aria-hidden="true">
-          <path class="base" d="M48 10H1484"/>
-          <path class="draw" data-cue="-0.2 1.3" pathLength="1" d="M48 10H1484"/>
-        </svg>
-        <div class="step4 card rise" style="--i:0" data-cue="-0.6 -0.1">
-          <span class="step4__n">1</span>
-          <div class="step4__viz"><p class="viz-say">“Match the rent roll to the ledger. Flag anything off by more than $500.”</p></div>
-          <h3>You explain it</h3>
-          <p>The files, the logic, the exceptions, and what actually matters.</p>
-        </div>
-        <div class="step4 card rise" style="--i:1" data-cue="0.15 0.55">
-          <span class="step4__n">2</span>
-          <div class="step4__viz">
-            <div class="viz-code" data-cue="0.3 0.7" data-var="type">
-              <span style="--i:0"><b class="k">def</b> month_end():</span>
-              <span style="--i:1">  rent = load("rent_roll")</span>
-              <span style="--i:2">  gl = load("ledger")</span>
-              <span style="--i:3">  gaps = match(rent, gl)</span>
-              <span style="--i:4">  <b class="k">return</b> flag(gaps &gt; 500)</span>
+        <p class="tk-bridge">You pay for all <strong>73,000 tokens per report.</strong> The rates depend on the model you choose.</p>
+        <div class="tk-bill card">
+          <div class="tk-chart">
+            <div class="tk-volume">
+              <label for="report-count">Example cost for <strong></strong> reports</label>
+              <div class="tk-scale">100<input id="report-count" type="range" min="100" max="100000" step="100" value="10000">100,000</div>
             </div>
+            <div class="tk-row" data-cost="0.0085" style="--bar:#70bbee">Small<i></i><b></b></div>
+            <div class="tk-row" data-cost="0.17" style="--bar:#3893d9">Everyday<i></i><b></b></div>
+            <div class="tk-row" data-cost="0.34" style="--bar:#176aa6">Advanced<i></i><b></b></div>
+            <div class="tk-row" data-cost="0.68" style="--bar:#10385e">Most capable<i></i><b></b></div>
           </div>
-          <h3>AI turns it into code</h3>
-          <p>Functions and automations that do the steps for you.</p>
-        </div>
-        <div class="step4 card rise" style="--i:2" data-cue="0.75 1.05">
-          <span class="step4__n">3</span>
-          <div class="step4__viz">
-            <div class="months" data-cue="0.85 1.35" data-var="mo">
-              <i style="--i:0">JAN</i><i style="--i:1">FEB</i><i style="--i:2">MAR</i><i style="--i:3">APR</i><i style="--i:4">MAY</i><i style="--i:5">JUN</i>
-              <i style="--i:6">JUL</i><i style="--i:7">AUG</i><i style="--i:8">SEP</i><i style="--i:9">OCT</i><i style="--i:10">NOV</i><i style="--i:11">DEC</i>
-            </div>
+          <div class="tk-impact">
+            <strong></strong>
+            <p>the price for the same task</p>
+            <b></b>
           </div>
-          <h3>It runs every month</h3>
-          <p>Same steps, on schedule, no copy&#8209;paste.</p>
-        </div>
-        <div class="step4 card rise" style="--i:3" data-cue="1.05 1.35">
-          <span class="step4__n">4</span>
-          <div class="step4__viz">
-            <svg class="viz-up" viewBox="0 0 328 166" preserveAspectRatio="none" data-cue="1.1 1.4" aria-hidden="true">
-              <defs><linearGradient id="upFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d9be8" stop-opacity="0.35"/><stop offset="1" stop-color="#3d9be8" stop-opacity="0"/></linearGradient></defs>
-              <path class="grid" d="M0 165H328M0 110H328M0 55H328"/>
-              <path class="area" d="M0 150 C60 140 90 120 130 112 S200 80 240 52 S300 18 328 10 V166 H0Z"/>
-              <path class="ln draw" pathLength="1" d="M0 150 C60 140 90 120 130 112 S200 80 240 52 S300 18 328 10"/>
-              <circle cx="328" cy="10" r="8"/>
-            </svg>
-          </div>
-          <h3>You improve the process</h3>
-          <p>Freed from the grunt work, you make the reporting better each month.</p>
         </div>
       </div>
+      <p class="mold-line tk-line">Teach your team when a more powerful model is worth the extra cost.</p>
     </div></div>
   </section>
 
-  <!-- 6 · The new edge -->
-  <section class="page" id="edge" data-short="The New Edge" data-chapter="How to think about AI" data-stops="0 0.9">
-    <div class="stage"><div class="frame">
-      <header class="head">
-        <p class="label">1 · The new edge</p>
-        <h2>Roles don't disappear. They change.</h2>
-        <p class="sub">As the technical barrier falls, what people already know becomes the edge.</p>
-      </header>
-      <div class="edge" data-cue="0 0.9">
-        <div class="edge__wall"></div>
-        <div class="edge__fall" aria-hidden="true"><svg><use href="#i-down"/></svg></div>
-        <p class="edge__walllabel">Technical barrier<small>coding, formulas, tooling</small></p>
-        <div class="edge__col" style="--i:0;--h:300px"><span class="icon"><svg><use href="#i-book"/></svg></span><b>Domain knowledge</b></div>
-        <div class="edge__col" style="--i:1;--h:360px"><span class="icon"><svg><use href="#i-compass"/></svg></span><b>Judgment</b></div>
-        <div class="edge__col" style="--i:2;--h:330px"><span class="icon"><svg><use href="#i-bulb"/></svg></span><b>Creativity</b></div>
-        <div class="edge__col" style="--i:3;--h:390px"><span class="icon"><svg><use href="#i-chat"/></svg></span><b>Articulation</b></div>
-        <div class="edge__base"></div>
-      </div>
-    </div></div>
-  </section>
-
-  <!-- 7 · Chat to agents -->
-  <section class="page" id="agents" data-short="From Chat to Agents" data-chapter="The tools" data-stops="0 0.9">
+  <!-- Step 4 · The pillars, then what changes for one person and for the team. -->
+  <section class="page" id="culture" data-short="Three Pillars of AI-First Culture" data-chapter="4 · Build an AI-first culture" data-stops="0">
     <div class="stage"><div class="frame">
       <header class="head head--wide">
-        <p class="label">2 · The tools</p>
-        <h2>Move from chat to agents.</h2>
-        <p class="sub">Chat answers questions. Agents do the work.</p>
+        <p class="label">Step 4 · Build an AI-first culture</p>
+        <h2>How do you build an AI-first culture?</h2>
+        <p class="sub">Start with three things leaders can change about everyday work.</p>
       </header>
-      <div class="ladder">
-        <div class="ladder__step rise" style="--i:0" data-n="1" data-cue="-0.6 -0.15">
-          <div class="ladder__card">
-            <div class="row"><span class="icon"><svg><use href="#i-chat"/></svg></span><h3>Chat in the browser</h3></div>
-            <p>Ask, get an answer, copy and paste it somewhere.</p>
-            <span class="eg">Summaries, rewrites</span>
-          </div>
-        </div>
-        <div class="ladder__step rise" style="--i:1" data-n="2" data-cue="0.05 0.45">
-          <div class="ladder__card">
-            <div class="row"><span class="icon"><svg><use href="#i-sheet"/></svg></span><h3>Copilots in your apps</h3></div>
-            <p>AI built into the email, docs and spreadsheets you already use.</p>
-            <span class="eg">A good start, rarely a transformation</span>
-          </div>
-        </div>
-        <div class="ladder__step ladder__step--now rise" style="--i:2" data-n="3" data-cue="0.4 0.8" data-on="0.85">
-          <div class="ladder__card">
-            <span class="ladder__badge">Where AI-native starts</span>
-            <div class="row"><span class="icon"><svg><use href="#i-sparkle"/></svg></span><h3 class="grad-text">Agentic tools</h3></div>
-            <p>Give it a goal. It plans, builds and runs the steps, inside your workflow.</p>
-            <span class="eg">Reports, code, analyses, automations</span>
-          </div>
-        </div>
-      </div>
-    </div></div>
-  </section>
-
-  <!-- 8 · Three platforms -->
-  <section class="page" id="platforms" data-short="Three Platforms" data-chapter="The tools" data-stops="0 0.6">
-    <div class="stage"><div class="frame">
-      <header class="head head--wide">
-        <p class="label">2 · The tools</p>
-        <h2>Three agentic platforms worth a look.</h2>
-        <p class="sub">Each gives you a family of models: some smarter, some faster, some cheaper.</p>
-      </header>
-      <div class="tools">
-        <article class="tool card rise" data-cue="-0.6 -0.2">
-          <div class="tool__art" aria-hidden="true">
-            <svg viewBox="0 0 210 120">
-              <path class="art-line art-line--on" d="M105 16L55 60L30 104"/>
-              <path class="art-line" d="M105 16L155 60M55 60L80 104M155 60L130 104M155 60L180 104"/>
-              <circle class="art-node art-node--on" cx="105" cy="16" r="10"/>
-              <circle class="art-node art-node--on" cx="55" cy="60" r="10"/>
-              <circle class="art-node" cx="155" cy="60" r="10"/>
-              <circle class="art-node art-node--on" cx="30" cy="104" r="10"/>
-              <circle class="art-node" cx="80" cy="104" r="10"/>
-              <circle class="art-node" cx="130" cy="104" r="10"/>
-              <circle class="art-node" cx="180" cy="104" r="10"/>
-            </svg>
-          </div>
-          <div class="tool__body">
-            <h3>OpenAI Codex</h3>
-            <p class="tag">The problem solver</p>
-            <ul>
-              <li><b class="plus">+</b>Excellent at code, logic and hard problems.</li>
-              <li><b class="minus">–</b>Less strong on design and visual work.</li>
-            </ul>
-            <a href="https://www.youtube.com/watch?v=HFM3se4lNiw" target="_blank" rel="noopener">Watch an overview <svg><use href="#i-ext"/></svg></a>
-          </div>
-        </article>
-        <article class="tool card rise" data-cue="-0.5 -0.1">
-          <div class="tool__art" aria-hidden="true">
-            <svg viewBox="0 0 210 120">
-              <polygon points="105,6 158,33 158,87 105,114 52,87 52,33" fill="none" stroke="rgba(13,110,177,.25)" stroke-width="2" stroke-dasharray="4 5"/>
-              <polygon points="105,12 152,36 154,85 105,108 58,84 55,37" fill="rgba(61,155,232,.25)" stroke="#0d6eb1" stroke-width="3" stroke-linejoin="round"/>
-              <circle cx="105" cy="60" r="5" fill="#004879"/>
-            </svg>
-          </div>
-          <div class="tool__body">
-            <h3>Claude Code</h3>
-            <p class="tag">The all-rounder</p>
-            <ul>
-              <li><b class="plus">+</b>Strong across almost every kind of work.</li>
-              <li><b class="minus">–</b>Costs climb as usage grows.</li>
-            </ul>
-            <a href="https://www.youtube.com/watch?v=HTu1OGWAn5w&amp;t=30s" target="_blank" rel="noopener">Watch an overview <svg><use href="#i-ext"/></svg></a>
-          </div>
-        </article>
-        <article class="tool card rise" data-cue="-0.4 0">
-          <div class="tool__art" aria-hidden="true">
-            <svg viewBox="0 0 210 120">
-              <path class="art-line art-line--on" d="M34 22C90 22 100 60 140 60M34 60H140M34 98C90 98 100 60 140 60"/>
-              <circle cx="30" cy="22" r="12" fill="#3d9be8"/>
-              <circle cx="30" cy="60" r="12" fill="#0d6eb1"/>
-              <circle cx="30" cy="98" r="12" fill="#004879"/>
-              <path d="M150 36l38 26-17 3 10 20-8 4-10-20-13 11z" fill="#004879" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
-            </svg>
-          </div>
-          <div class="tool__body">
-            <h3>Cursor</h3>
-            <p class="tag">The flexible one</p>
-            <ul>
-              <li><b class="plus">+</b>Models from every major lab in one place. No lock&#8209;in.</li>
-              <li><b class="plus">+</b>Easier for non&#8209;technical people to pick up.</li>
-            </ul>
-            <a href="https://www.youtube.com/watch?v=l30Eb76Tk5s&amp;t=93s" target="_blank" rel="noopener">Watch an overview <svg><use href="#i-ext"/></svg></a>
-          </div>
-        </article>
-      </div>
-      <p class="pick rise" data-cue="0.2 0.55"><svg><use href="#i-target"/></svg><span><strong>No tool wins forever.</strong> The best model today may not be the best in three months. What matters is moving to this category of tool.</span></p>
-    </div></div>
-  </section>
-
-  <!-- 9 · Metered intelligence -->
-  <section class="page" id="tokens" data-short="Metered Intelligence" data-chapter="Models and cost" data-stops="0 0.5 1.2">
-    <div class="stage"><div class="frame">
-      <header class="head head--wide">
-        <p class="label">3 · Models and cost</p>
-        <h2>Intelligence is now metered.</h2>
-        <p class="sub">Cloud put computing on a meter. AI does the same for thinking: you pay per token, a small chunk of text.</p>
-      </header>
-      <div class="tok">
-        <div class="tok__panel tok__panel--in" data-cue="0 0.45" data-var="read">
-          <h3>Input tokens</h3>
-          <p>What you give it: prompt, files, context.</p>
-          <div class="tok__chips">
-            <span style="--i:0">Summarize</span><span style="--i:1">Q3</span><span style="--i:2">rent</span><span style="--i:3">growth</span><span style="--i:4">by</span><span style="--i:5">market</span>
-            <span style="--i:6"><svg><use href="#i-clip"/></svg>rent_roll.xlsx</span><span style="--i:7"><svg><use href="#i-clip"/></svg>notes.md</span>
-          </div>
-        </div>
-        <div class="tok__model" data-cue="0 0.45" data-var="read">
-          <div data-cue="0.55 1.1" data-var="write">
-            <svg class="tok__wire" viewBox="0 0 460 40" aria-hidden="true" style="left:-230px;top:110px">
-              <line class="in" x1="0" y1="20" x2="120" y2="20"/>
-              <line class="out" x1="340" y1="20" x2="460" y2="20"/>
-            </svg>
-            <div class="tok__orb" style="left:-100px;top:30px"><svg><use href="#i-sparkle"/></svg><b>Model</b></div>
-          </div>
-        </div>
-        <div class="tok__meter">
-          <span>In <b data-cue="0 0.45" data-count="0 1240">0</b></span>
-          <span>Out <b data-cue="0.55 1.1" data-count="0 310">0</b></span>
-        </div>
-        <div class="tok__panel tok__panel--out" data-cue="0.55 1.1" data-var="write">
-          <h3>Output tokens</h3>
-          <p>What it gives back: answers, code, drafts.</p>
-          <div class="tok__chips">
-            <span style="--i:0">Phoenix</span><span style="--i:1">led</span><span style="--i:2">rent</span><span style="--i:3">growth,</span><span style="--i:4">then</span><span style="--i:5">Dallas</span><span style="--i:6">…</span>
-            <span style="--i:7"><svg><use href="#i-doc"/></svg>q3_summary.md</span>
-          </div>
-        </div>
-      </div>
-      <p class="foot-line rise" data-cue="0.9 1.2"><span class="icon"><svg><use href="#i-gauge"/></svg></span>More context and harder answers mean more tokens, and more cost.</p>
-    </div></div>
-  </section>
-
-  <!-- 10 · Match the model to the job -->
-  <section class="page" id="match" data-short="Matching Models to Jobs" data-chapter="Models and cost" data-stops="0 0.8 1.3">
-    <div class="stage"><div class="frame">
-      <header class="head head--wide">
-        <p class="label">3 · Models and cost</p>
-        <h2>Match the model to the job.</h2>
-        <p class="sub">Not every task needs the smartest model. Frontier models can cost about ten times more per token.</p>
-      </header>
-      <div class="lanes" data-cue="0.05 0.8" data-var="drop">
-        <div class="lane">
-          <div class="lane__head"><div><h3>Small and fast</h3><p>Routine, high-volume work</p></div><span class="coins" aria-label="Lowest cost"><i></i></span></div>
-          <div class="lane__tasks">
-            <div class="job" style="--i:0"><svg><use href="#i-doc"/></svg>Tag 10,000 invoices</div>
-            <div class="job" style="--i:3"><svg><use href="#i-sheet"/></svg>Clean up a spreadsheet</div>
-          </div>
-        </div>
-        <div class="lane">
-          <div class="lane__head"><div><h3>Mid-tier</h3><p>The everyday default</p></div><span class="coins" aria-label="Middle cost"><i></i><i></i><i></i></span></div>
-          <div class="lane__tasks">
-            <div class="job" style="--i:1"><svg><use href="#i-chat"/></svg>Draft the weekly update</div>
-            <div class="job" style="--i:4"><svg><use href="#i-learn"/></svg>Summarize a long report</div>
-          </div>
-        </div>
-        <div class="lane lane--top">
-          <div class="lane__head"><div><h3 class="grad-text">Frontier</h3><p>Complex, high-stakes work</p></div><span class="coins" aria-label="Highest cost"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
-          <div class="lane__tasks">
-            <div class="job" style="--i:2"><svg><use href="#i-measure"/></svg>Build the pricing model</div>
-            <div class="job" style="--i:5"><svg><use href="#i-scale"/></svg>Review a complex contract</div>
-          </div>
-        </div>
-      </div>
-      <p class="foot-line rise" data-cue="0.95 1.3"><span class="icon"><svg><use href="#i-scale"/></svg></span>The leverage: match the cost of intelligence to the value of the work.</p>
-    </div></div>
-  </section>
-
-  <!-- 11 · Memory -->
-  <section class="page" id="memory" data-short="Notes and Memory" data-chapter="Working with AI" data-stops="0 0.8 1.3">
-    <div class="stage"><div class="frame">
-      <header class="head head--wide">
-        <p class="label">4 · Working with AI</p>
-        <h2>AI forgets. Notes remember.</h2>
-        <p class="sub">Every new session starts blank. A few short project notes bring it back up to speed.</p>
-      </header>
-      <div data-cue="0.1 0.8" data-var="notes">
-        <div class="sessions">
-          <div class="session card">
-            <div class="session__when"><h3>Session 1</h3><span>Monday</span></div>
-            <div class="session__state"><div class="bars"><i></i><i></i><i></i></div><p>You set the goal and make the first decisions.</p></div>
-          </div>
-          <div class="session card">
-            <div class="session__when"><h3>Session 2</h3><span>Wednesday</span></div>
-            <div class="session__state session__state--without is-blank"><b>?</b><p>“Where were we?”</p></div>
-            <div class="session__state session__state--with"><p class="recall"><svg><use href="#i-check"/></svg>Picks up from Monday</p><p>Already knows the goal and what was decided.</p></div>
-          </div>
-          <div class="session card">
-            <div class="session__when"><h3>Session 3</h3><span>Next week</span></div>
-            <div class="session__state session__state--without is-blank"><b>?</b><p>Starting from scratch, again.</p></div>
-            <div class="session__state session__state--with"><p class="recall"><svg><use href="#i-check"/></svg>Up to speed in seconds</p><p>Reads the notes, then gets straight to work.</p></div>
-          </div>
-        </div>
-        <svg class="tethers" viewBox="0 0 1600 60" aria-hidden="true">
-          <line x1="250" y1="0" x2="250" y2="60"/><line x1="800" y1="0" x2="800" y2="60"/><line x1="1350" y1="0" x2="1350" y2="60"/>
-        </svg>
-        <div class="notesbar"><svg><use href="#i-doc"/></svg><b>project_notes.md</b><span>The brief</span><span>Key decisions</span><span>Where things stand</span></div>
-      </div>
-      <p class="memo-note rise" data-cue="0.95 1.3">Many teams add a standing rule so the notes are always created and kept current.</p>
-    </div></div>
-  </section>
-
-  <!-- 12 · Custom agent -->
-  <section class="page" id="custom-agent" data-short="Custom Agents" data-chapter="Working with AI" data-stops="0 0.9 1.4">
-    <div class="stage"><div class="frame">
-      <header class="head head--wide">
-        <p class="label">4 · Working with AI</p>
-        <h2>What a “custom agent” really is.</h2>
-        <p class="sub">Usually a strong model, shaped to your work by four things.</p>
-      </header>
-      <div class="agent" data-cue="0.05 0.9" data-var="build">
-        <svg class="agent__rings" viewBox="0 0 460 460" aria-hidden="true">
-          <defs>
-            <linearGradient id="ringA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3d9be8"/><stop offset="1" stop-color="#0d6eb1"/></linearGradient>
-          </defs>
-          <circle class="track" cx="230" cy="230" r="190"/>
-          <path class="arc draw" style="--t:clamp(0, calc(var(--build,0) * 4 - 0), 1);stroke:#004879" pathLength="1" d="M230 40 A190 190 0 0 1 414 182"/>
-          <path class="arc draw" style="--t:clamp(0, calc(var(--build,0) * 4 - 1), 1);stroke:#0d6eb1" pathLength="1" d="M420 230 A190 190 0 0 1 278 414"/>
-          <path class="arc draw" style="--t:clamp(0, calc(var(--build,0) * 4 - 2), 1);stroke:#3d9be8" pathLength="1" d="M230 420 A190 190 0 0 1 46 278"/>
-          <path class="arc draw" style="--t:clamp(0, calc(var(--build,0) * 4 - 3), 1);stroke:#86c3f2" pathLength="1" d="M40 230 A190 190 0 0 1 182 46"/>
-        </svg>
-        <div class="agent__core"><svg><use href="#i-sparkle"/></svg><b>Model</b></div>
-        <span class="agent__pin" style="--i:0;--p:clamp(0, calc(var(--build,0) * 4 - 0), 1);left:1094px;top:506px"><svg><use href="#i-rules"/></svg></span>
-        <span class="agent__pin" style="--p:clamp(0, calc(var(--build,0) * 4 - 1), 1);left:1094px;top:774px"><svg><use href="#i-wrench"/></svg></span>
-        <span class="agent__pin" style="--p:clamp(0, calc(var(--build,0) * 4 - 2), 1);left:826px;top:774px"><svg><use href="#i-doc"/></svg></span>
-        <span class="agent__pin" style="--p:clamp(0, calc(var(--build,0) * 4 - 3), 1);left:826px;top:506px"><svg><use href="#i-data"/></svg></span>
-        <div class="part part--r" style="--i:0;left:1290px;top:440px"><h3><small>01</small>Rules</h3><p>Standing instructions on how to behave. Like how your team formats a deck.</p></div>
-        <div class="part part--r" style="--i:1;left:1290px;top:716px"><h3><small>02</small>Skills</h3><p>Reusable ways to do a task. Like how you run the month&#8209;end close.</p></div>
-        <div class="part part--l" style="--i:2;left:160px;top:716px"><h3>Memory<small style="margin:0 0 0 10px">03</small></h3><p>Notes that carry context from one session to the next.</p></div>
-        <div class="part part--l" style="--i:3;left:160px;top:440px"><h3>Tools<small style="margin:0 0 0 10px">04</small></h3><p>Safe access to the systems it needs: data, files, apps.</p></div>
-      </div>
-      <p class="converge rise" data-cue="1.0 1.4"><svg><use href="#i-person"/></svg><span><strong>Make it converge to you.</strong> Shared rules keep the team consistent; personal ones fit how each person thinks. Your people should understand this too, so it keeps getting better.</span></p>
-    </div></div>
-  </section>
-
-  <!-- 13 · Data access -->
-  <section class="page" id="data-access" data-short="Data Access" data-chapter="Security and governance" data-stops="0 0.7 1.3 1.7">
-    <div class="stage"><div class="frame">
-      <header class="head">
-        <p class="label">5 · Security and governance</p>
-        <h2>Connecting AI to data isn't handing it over.</h2>
-        <p class="sub">It asks for what it needs, within the access you allow.</p>
-      </header>
-      <div class="access">
-        <div class="ask">
-          <p class="ask__who"><span class="icon"><svg><use href="#i-person"/></svg></span>You ask, in plain English</p>
-          <p class="ask__bubble">How many leases renew next month?</p>
-        </div>
-        <svg class="wire" viewBox="0 0 1920 1080" aria-hidden="true">
-          <path class="base" d="M640 630C740 630 760 570 875 570"/>
-          <path class="base" d="M1045 570C1220 570 1300 590 1495 590"/>
-          <path class="go draw" data-cue="-0.3 0.1" pathLength="1" d="M640 630C740 630 760 570 875 570"/>
-          <path class="go draw" data-cue="0.15 0.6" pathLength="1" d="M1045 570C1220 570 1300 590 1495 590"/>
-        </svg>
-        <div class="access__ai"><div class="tok__orb"><svg><use href="#i-sparkle"/></svg></div><b style="display:block;margin-top:12px;font-size:26px">AI</b></div>
-        <div class="query" data-cue="0.15 0.6">
-          <span style="--i:0"><b class="k">SELECT</b> count(*)</span>
-          <span style="--i:1"><b class="k">FROM</b> leases</span>
-          <span style="--i:2"><b class="k">WHERE</b> renews = 'next month'</span>
-        </div>
-        <div class="db">
-          <svg viewBox="0 0 190 220" aria-hidden="true">
-            <defs><linearGradient id="dbG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d6eb1"/><stop offset="1" stop-color="#0a2540"/></linearGradient></defs>
-            <path d="M15 40v130c0 16 36 28 80 28s80-12 80-28V40" fill="url(#dbG)"/>
-            <ellipse cx="95" cy="40" rx="80" ry="28" fill="#3d9be8"/>
-            <path d="M15 85c0 16 36 28 80 28s80-12 80-28M15 130c0 16 36 28 80 28s80-12 80-28" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="3"/>
-            <circle cx="160" cy="180" r="30" fill="#fff" stroke="rgba(0,72,121,.15)"/>
-            <use href="#i-lock" x="144" y="164" width="32" height="32" style="color:#004879"/>
+      <ol class="pillars">
+        <li>
+          <svg viewBox="0 0 400 200" aria-hidden="true">
+            <circle cx="200" cy="100" r="97" fill="#e5f3ff"/>
+            <circle cx="200" cy="100" r="70" fill="#bfdef9"/>
+            <path class="trace" pathLength="1" d="M200 100H39m26-26-26 26 26 26M200 100H361m-26-26 26 26-26 26"/>
+            <circle cx="200" cy="100" r="50" fill="#0b4a7b"/>
+            <use href="#i-person" x="168" y="68" width="64" height="64" color="white"/>
           </svg>
-          <b>Your database</b>
-          <small>Stays where it is</small>
-        </div>
-        <div class="answer" data-cue="0.75 1.3"><svg><use href="#i-check"/></svg>412 leases</div>
-      </div>
-      <p class="notthis rise" data-cue="1.35 1.7"><span class="icon"><svg><use href="#i-x"/></svg></span><s data-cue="1.5 1.7">The whole database copied into the model</s><strong>Only the answer comes back.</strong></p>
+          <span class="tag">01 · Expectations</span>
+          <h3>Give people bigger<br>problems to solve.</h3>
+          <p>Agree on the outcome. Give people room to use AI beyond the boundaries of their role.</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 400 200" aria-hidden="true">
+            <g fill="#daeeff"><rect x="45" y="144" width="62" height="44" rx="9"/><rect x="128" y="113" width="62" height="75" rx="9" fill="#a7d7fb"/><rect x="211" y="78" width="62" height="110" rx="9" fill="#5eadeb"/><rect x="294" y="36" width="62" height="152" rx="9" fill="#0b4a7b"/></g>
+            <path class="trace" pathLength="1" d="M44 114Q185 99 285 8m-33 0h33v33"/>
+          </svg>
+          <span class="tag">02 · Improvement</span>
+          <h3>Make improving the<br>work part of the job.</h3>
+          <p>Give everyone time to experiment. Check in each quarter on quality, time saved and where they need help.</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 400 200" aria-hidden="true">
+            <path class="trace" pathLength="1" d="M74 100C140 100 119 50 198 50S259 19 335 19M74 100C140 100 119 150 198 150S259 181 335 181M198 50Q251 90 335 73M198 150Q251 110 335 127"/>
+            <g fill="#90ccfb" stroke="white" stroke-width="5"><circle cx="335" cy="19" r="21"/><circle cx="335" cy="73" r="21"/><circle cx="335" cy="127" r="21"/><circle cx="335" cy="181" r="21"/></g>
+            <g fill="#2b8dd4"><circle cx="198" cy="50" r="29"/><circle cx="198" cy="150" r="29"/></g>
+            <circle cx="74" cy="100" r="47" fill="#0b4a7b"/>
+            <use href="#i-bulb" x="45" y="71" width="58" height="58" color="white"/>
+          </svg>
+          <span class="tag">03 · Shared learning</span>
+          <h3>Help the whole team<br>learn from each win.</h3>
+          <p>Give people one place to share what works. Ask colleagues who use AI well to coach others.</p>
+        </li>
+      </ol>
+      <p class="mold-line culture-line">Make “How could AI help us solve this?” the first question people ask.</p>
     </div></div>
   </section>
 
-  <!-- 14 · Layers -->
-  <section class="page" id="layers" data-short="Security in Layers" data-chapter="Security and governance" data-stops="0 1 1.5">
+  <section class="page" id="culture-roles" data-short="From Idea to Working Prototype" data-chapter="4 · Build an AI-first culture" data-stops="0">
     <div class="stage"><div class="frame">
       <header class="head head--wide">
-        <p class="label">5 · Security and governance</p>
-        <h2>Security comes in layers.</h2>
-        <p class="sub">Not a yes-or-no on AI. A well-designed environment around it.</p>
+        <p class="label">Step 4 · Build an AI-first culture &nbsp; / &nbsp; Example 1 · Individual ownership</p>
+        <h2>“I have an idea, but I can’t build it.”</h2>
+        <p class="sub">Give the person who spotted the problem the chance to build and test a solution.</p>
       </header>
-      <div class="gates" data-cue="0.05 1" data-var="pass">
-        <div class="gates__track"><i></i></div>
-        <div class="gates__runner"></div>
-        <div class="gate card" style="--i:0"><span class="icon"><svg><use href="#i-doc"/></svg></span><small>Layer 1</small><h3>Vendor terms</h3><p>Zero retention. No training on your data.</p></div>
-        <div class="gate card" style="--i:1"><span class="icon"><svg><use href="#i-lock"/></svg></span><small>Layer 2</small><h3>Access control</h3><p>AI sees only what it's allowed to see.</p></div>
-        <div class="gate card" style="--i:2"><span class="icon"><svg><use href="#i-build"/></svg></span><small>Layer 3</small><h3>Workflow design</h3><p>Schemas, summaries or mock data instead of raw records.</p></div>
-        <div class="gate card" style="--i:3"><span class="icon"><svg><use href="#i-eye"/></svg></span><small>Layer 4</small><h3>Rules and review</h3><p>Off-limits data stays off-limits. A person checks the output.</p></div>
-        <div class="vault"><svg><use href="#i-shield"/></svg><b>Your data</b><small>under your control</small></div>
-      </div>
-      <p class="reframe rise" data-cue="1.1 1.5"><s>“Is AI safe?”</s><span>“How do we use AI safely for <span class="grad-text">the work we want to do?</span>”</span></p>
-    </div></div>
-  </section>
-
-  <!-- 15 · Pilot -->
-  <section class="page" id="pilot" data-short="Start With a Pilot" data-chapter="Getting started" data-stops="0 0.6 1.2">
-    <div class="stage"><div class="frame">
-      <header class="head head--wide">
-        <p class="label">6 · Getting started</p>
-        <h2>Start with a pilot, not a plan.</h2>
-        <p class="sub">Don't overthink it before anyone has used the tools on real work.</p>
-      </header>
-      <div data-cue="-0.2 1.2">
-        <svg class="road" viewBox="0 0 1920 1080" aria-hidden="true">
-          <defs><linearGradient id="roadGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3d9be8"/><stop offset="1" stop-color="#004879"/></linearGradient></defs>
-          <path class="base" id="roadPath" d="M170 760 C360 670 520 670 640 725 S900 815 1060 760 S1320 665 1480 705 S1700 765 1760 725"/>
-          <path class="go draw" pathLength="1" d="M170 760 C360 670 520 670 640 725 S900 815 1060 760 S1320 665 1480 705 S1700 765 1760 725"/>
+      <div class="reach">
+        <svg viewBox="0 0 1600 236" aria-hidden="true">
+          <path fill="#e5f3ff" d="M176 188Q504 -108 800 188Q1096 -108 1424 188Z"/>
+          <path d="M40 188H1560" stroke="#beddf7" stroke-width="4" stroke-dasharray="9 10"/>
+          <path class="trace" pathLength="1" d="M176 188Q504 -108 800 188Q1096 -108 1424 188"/>
+          <g fill="#0b4979"><circle cx="176" cy="188" r="15"/><circle cx="800" cy="188" r="15"/><circle cx="1424" cy="188" r="15"/></g>
+          <g color="#1166a5"><use href="#i-book" x="442" y="80" width="92" height="92"/><use href="#i-code" x="1066" y="80" width="92" height="92"/></g>
+          <circle class="traveler" r="14" opacity="0"/>
+          <g fill="#0b3559"><circle cx="88" cy="60" r="49"/><circle cx="1512" cy="60" r="49"/></g>
+          <g color="white"><use href="#i-bulb" x="58" y="30" width="60" height="60"/><use href="#i-flag" x="1482" y="30" width="60" height="60"/></g>
         </svg>
-        <div class="mile mile--down" data-at="0.04"><span class="mile__dot">1</span><div class="mile__card" style="left:-40px"><h3><svg><use href="#i-flag"/></svg>Run a pilot</h3><p>Use the vendor's proof&#8209;of&#8209;concept access, onboarding and support.</p></div></div>
-        <div class="mile mile--up" data-at="0.3"><span class="mile__dot">2</span><div class="mile__card"><h3><svg><use href="#i-learn"/></svg>Teach on real work</h3><p>Hands-on workshops built on your finance, accounting and operations work.</p></div></div>
-        <div class="mile mile--down" data-at="0.6"><span class="mile__dot">3</span><div class="mile__card"><h3><svg><use href="#i-team"/></svg>Find champions</h3><p>A few credible people who learn it well and show others.</p></div></div>
-        <div class="mile mile--up" data-at="0.9"><span class="mile__dot">4</span><div class="mile__card" style="left:-250px"><h3><svg><use href="#i-arrow"/></svg>Scale what works</h3><p>Let what the pilot taught you decide how wide and how fast.</p></div></div>
+        <div class="reach-copy">
+          <div><span class="tag">The knowledge gap</span><h3>“I don’t know that field.”</h3><p>Ask AI to explain unfamiliar concepts.<br>Check key assumptions with an expert.</p></div>
+          <div><span class="tag">The technical gap</span><h3>“I don’t know how to code.”</h3><p>Describe what you need. Let AI build a first<br>version, then test it yourself on real cases.</p></div>
+        </div>
+        <span class="reach-end">An idea</span><span class="reach-end">A prototype</span>
       </div>
+      <p class="mold-line culture-line">Reward people for solving problems and showing that their solutions work.</p>
     </div></div>
   </section>
 
-  <!-- 17 · Close -->
-  <section class="page" id="close" data-short="The Bottom Line" data-stops="0">
+
+  <section class="page" id="champions" data-short="Make Good Ideas Spread" data-chapter="4 · Build an AI-first culture" data-stops="0">
     <div class="stage"><div class="frame">
-      <div class="close__copy rise" data-cue="-0.7 -0.2">
-        <p class="label">The bottom line</p>
-        <h2>The technology is here. The question is how well you <span class="grad-text">use it.</span></h2>
-      </div>
-      <div class="close__cta rise" data-cue="-0.5 0">
-        <p>Fayed Consulting helps leadership teams make this real: choosing the tools, running the workshops, designing the guardrails and guiding the rollout.</p>
-        <a href="mailto:mo@fayedconsulting.com"><svg><use href="#i-mail"/></svg>mo@fayedconsulting.com</a>
-      </div>
-      <div class="recap card rise" data-cue="-0.6 -0.1">
-        <h3>Six ideas to take with you</h3>
+      <header class="head head--wide">
+        <p class="label">Step 4 · Build an AI-first culture &nbsp; / &nbsp; Example 2 · Team learning</p>
+        <h2>Turn one person’s win into a team habit.</h2>
+        <p class="sub">Someone finds a way to do a weekly task in half the time. How can the whole team benefit?</p>
+      </header>
+      <div class="habit">
+        <svg class="habit-wheel" viewBox="0 0 552 552" aria-hidden="true">
+          <g style="color:#65b8f3"><path d="M32 258A245 245 0 0 1 233 35"/><polygon points="223,3 268,31 230,69"/></g>
+          <g transform="rotate(90 276 276)" style="color:#248ed8"><path d="M32 258A245 245 0 0 1 233 35"/><polygon points="223,3 268,31 230,69"/></g>
+          <g transform="rotate(180 276 276)" style="color:#1266a5"><path d="M32 258A245 245 0 0 1 233 35"/><polygon points="223,3 268,31 230,69"/></g>
+          <g transform="rotate(270 276 276)" style="color:#0a436f"><path d="M32 258A245 245 0 0 1 233 35"/><polygon points="223,3 268,31 230,69"/></g>
+          <circle class="orbit" cx="276" cy="276" r="245" pathLength="100"/>
+        </svg>
+        <div class="habit-center">
+          <svg aria-hidden="true"><use href="#i-people"/></svg>
+          <h3>Leaders make time.<br>Champions coach.</h3>
+          <p>Pair each team with<br>someone who can show<br>them how it works.</p>
+        </div>
         <ol>
-          <li><span class="icon"><svg><use href="#i-person"/></svg></span><span>AI is your twin, not your replacement<small>It takes the tedious work; you keep the judgment.</small></span></li>
-          <li><span class="icon"><svg><use href="#i-sparkle"/></svg></span><span>Move from chat to agents<small>Tools that do the work, not just answer.</small></span></li>
-          <li><span class="icon"><svg><use href="#i-scale"/></svg></span><span>Match the model to the job<small>Pay for intelligence where it pays back.</small></span></li>
-          <li><span class="icon"><svg><use href="#i-rules"/></svg></span><span>Give AI notes, rules and skills<small>Shape it to how your people work.</small></span></li>
-          <li><span class="icon"><svg><use href="#i-shield"/></svg></span><span>Design security in layers<small>Control what it sees and what it does.</small></span></li>
-          <li><span class="icon"><svg><use href="#i-flag"/></svg></span><span>Start with a pilot and champions<small>Learn by doing, then scale.</small></span></li>
+          <li><span class="tag">01 · Set expectations</span><h4>Pick one recurring task.</h4><p>Have each person choose a task and record how long it takes today.</p></li>
+          <li><span class="tag">02 · Experiment</span><h4>Try it on real work.</h4><p>Try the task with AI and without it. Compare the results and the time each took.</p></li>
+          <li><span class="tag">03 · Check in quarterly</span><h4>Ask what changed.</h4><p>Did quality hold up? Where are people stuck? What bigger problem can they take on now?</p></li>
+          <li><span class="tag">04 · Share wins</span><h4>Make it easy to copy.</h4><p>Post the steps in a shared channel. Ask a teammate to try them and improve them.</p></li>
         </ol>
       </div>
+    </div></div>
+  </section>
+
+
+  <section class="page" id="advantage" data-short="Your competitors can buy the same AI." data-chapter="5 · Put your data to work" data-stops="0">
+    <div class="stage"><div class="frame">
+      <header class="head head--wide">
+        <p class="label">Step 5 · Put your data to work</p>
+        <h2>Your competitors can buy the same AI.</h2>
+        <p class="sub">What they can’t buy is your history of decisions, customer conversations and results.</p>
+      </header>
+      <div class="data-flow">
+        <svg class="data-lines" viewBox="0 0 1600 400" aria-hidden="true">
+          <path d="M351 68 C512 68 490 200 735 200 M351 134 Q500 134 735 200 M351 200H735 M351 266 Q500 266 735 200 M351 332 C512 332 490 200 735 200"/>
+          <path d="M735 200 C935 200 925 68 1060 68 M735 200 Q940 156 1060 156 M735 200 Q940 244 1060 244 M735 200 C935 200 925 332 1060 332"/>
+        </svg>
+        <ul>
+          <li><svg aria-hidden="true"><use href="#i-data"/></svg>Business data</li>
+          <li><svg aria-hidden="true"><use href="#i-doc"/></svg>Documents</li>
+          <li><svg aria-hidden="true"><use href="#i-mail"/></svg>Emails</li>
+          <li><svg aria-hidden="true"><use href="#i-rules"/></svg>Past decisions</li>
+          <li><svg aria-hidden="true"><use href="#i-people"/></svg>Team notes</li>
+        </ul>
+        <div class="data-core">AI<span><svg aria-hidden="true"><use href="#i-lock"/></svg>Access rules</span></div>
+        <ol>
+          <li style="--wait:0s">What changed, and why?</li>
+          <li style="--wait:3s">Have we solved this before?</li>
+          <li style="--wait:6s">What patterns are we missing?</li>
+          <li style="--wait:9s">What should we try next?</li>
+        </ol>
+      </div>
+      <p class="mold-line culture-line">AI should use only the records you can access and show you where the answer came from.</p>
+    </div></div>
+  </section>
+
+  <section class="page" id="learning" data-short="What an AI-native company looks like" data-chapter="The five steps together" data-stops="0">
+    <div class="stage"><div class="frame">
+      <header class="head head--wide">
+        <p class="label">The five steps together</p>
+        <h2>What an AI-native company looks like</h2>
+        <p class="sub">One person can take an idea further. When they share what worked, the next person starts further ahead.</p>
+      </header>
+      <div class="system-view">
+        <svg class="system-lines" viewBox="0 0 1600 520" aria-hidden="true">
+          <path d="M800 188 C590 188 610 76 454 76 M800 188 C1010 188 990 76 1138 76 M800 188 C590 188 610 316 454 316 M800 188 C1010 188 990 316 1138 316 M800 188V388"/>
+        </svg>
+        <div class="system-core"><svg aria-hidden="true"><use href="#i-people"/></svg>Your people</div>
+        <ol>
+          <li><span class="icon"><svg aria-hidden="true"><use href="#i-wrench"/></svg></span><div><b>Tools</b>They can build and test ideas on their own.</div></li>
+          <li><span class="icon"><svg aria-hidden="true"><use href="#i-shield"/></svg></span><div><b>Guardrails</b>They know what they can share and when to get a review.</div></li>
+          <li><span class="icon"><svg aria-hidden="true"><use href="#i-learn"/></svg></span><div><b>Skills</b>They can direct AI and check the quality of its work.</div></li>
+          <li><span class="icon"><svg aria-hidden="true"><use href="#i-repeat"/></svg></span><div><b>Culture</b>They teach colleagues how to repeat a good result.</div></li>
+          <li><span class="icon"><svg aria-hidden="true"><use href="#i-data"/></svg></span><div><b>Company knowledge</b>They build on what others have learned.</div></li>
+        </ol>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="page" id="pilot" data-short="Where to Start" data-chapter="Getting started" data-stops="0">
+    <div class="stage"><div class="frame">
+      <header class="head head--wide">
+        <p class="label">Getting started</p>
+        <h2>Where do you start?</h2>
+        <p class="sub">Pick one team, one recurring problem and one person accountable for the result.</p>
+      </header>
+      <ol class="roadmap">
+        <li><span>Start small</span><h3>Set up the pilot.</h3><p>Choose a tool and agree on what data it can use. Name a team champion.</p><p>Record how long the work takes and how often it needs corrections.</p><strong>A baseline to compare against</strong></li>
+        <li><span>Learn quickly</span><h3>Learn on real work.</h3><p>Run a hands-on workshop using the team’s own tasks. Check AI output against the usual process.</p><p>Save the best examples and document where AI falls short.</p><strong>A method others can repeat</strong></li>
+        <li><span>Expand deliberately</span><h3>Decide what to expand.</h3><p>Compare time, quality and cost with the baseline. Ask the team what still gets in the way.</p><p>Expand proven workflows and connect the next approved data source.</p><strong>A decision backed by results</strong></li>
+      </ol>
+    </div></div>
+  </section>
+
+  <section class="page" id="close" data-short="Your Advantage" data-stops="0">
+    <div class="stage"><div class="frame">
+      <div class="signoff">
+        <h2>The technology is<br>available to everyone.<span>What you do with it<br>is your advantage.</span></h2>
+        <address><b>Mo Fayed</b> · Fayed Consulting<a href="mailto:mo@fayedconsulting.com">mo@fayedconsulting.com</a></address>
+      </div>
+      <div class="people-sky" aria-hidden="true"></div>
     </div></div>
   </section>
 
@@ -2489,106 +1346,80 @@ main { margin-left: var(--rail); }
 
   /* ---------------------------------------------------- generated visuals */
 
-  // Champions: a seeded network; light spreads outward from three champions.
-  (function network() {
-    const svg = $(".net");
-    let seed = 7;
-    const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
-    const cols = 7, rows = 7, W = 900, H = 860, pts = [];
-    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-      if (rnd() < 0.12) continue;
-      pts.push({ x: 60 + c * ((W - 120) / (cols - 1)) + (rnd() - 0.5) * 70, y: 60 + r * ((H - 120) / (rows - 1)) + (rnd() - 0.5) * 70 });
+  // Illustrative price per report, holding input and output volume fixed.
+  const bill = $(".tk-bill");
+  const volume = $("input", bill);
+  const models = $$(".tk-row", bill).map(row => ({
+    cost: Number(row.dataset.cost), bar: $("i", row), total: $("b", row)
+  }));
+  const low = models[0].cost, high = models[models.length - 1].cost;
+  $(".tk-impact strong", bill).textContent = (high / low) + "×";
+  const dollars = cents => "$" + (cents / 100).toLocaleString("en-US", { minimumFractionDigits: cents % 100 ? 2 : 0 });
+  let billFrame;
+  function updateBill(progress = 1) {
+    const n = volume.valueAsNumber;
+    $(".tk-volume strong", bill).textContent = n.toLocaleString("en-US");
+    volume.style.setProperty("--fill", ((n - volume.min) / (volume.max - volume.min) * 100) + "%");
+    for (const model of models) {
+      model.bar.style.width = (model.cost / high * 100 * progress) + "%";
+      const cents = Math.round(n * model.cost * 100);
+      model.total.textContent = dollars(progress === 1 ? cents : Math.round(cents * progress / 100) * 100);
     }
-    const edges = new Set();
-    pts.forEach((p, i) => {
-      pts.map((q, j) => ({ j, d: Math.hypot(p.x - q.x, p.y - q.y) })).filter(o => o.j !== i)
-        .sort((a, b) => a.d - b.d).slice(0, 3).forEach(o => edges.add(i < o.j ? i + "-" + o.j : o.j + "-" + i));
-    });
-    const adj = pts.map(() => []);
-    const E = [...edges].map(k => k.split("-").map(Number));
-    E.forEach(([a, b]) => { adj[a].push(b); adj[b].push(a); });
-    const near = (x, y) => pts.reduce((best, p, i) => Math.hypot(p.x - x, p.y - y) < Math.hypot(pts[best].x - x, pts[best].y - y) ? i : best, 0);
-    const champs = [near(220, 240), near(640, 420), near(300, 690)];
-    const dist = pts.map(() => Infinity), queue = [...champs];
-    champs.forEach(c => dist[c] = 0);
-    while (queue.length) { const a = queue.shift(); adj[a].forEach(b => { if (dist[b] > dist[a] + 1) { dist[b] = dist[a] + 1; queue.push(b); } }); }
-    const maxD = Math.max(...dist.filter(Number.isFinite)) + 1;
-    const lit = d => `clamp(0, calc(var(--spread, 0) * ${maxD} - ${d}), 1)`;
-    let out = "";
-    E.forEach(([a, b]) => {
-      const d = Math.max(dist[a], dist[b]);
-      out += `<line x1="${pts[a].x.toFixed(1)}" y1="${pts[a].y.toFixed(1)}" x2="${pts[b].x.toFixed(1)}" y2="${pts[b].y.toFixed(1)}" style="--e:${lit(d)}"/>`;
-    });
-    pts.forEach((p, i) => {
-      if (champs.includes(i)) {
-        out += `<circle class="halo" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="34"/><circle class="champ" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="22"/>`;
-      } else {
-        out += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="14" style="--n:${lit(dist[i])}"/>`;
-      }
-    });
-    svg.innerHTML = out;
-  })();
-
-  // Pilot: pin each milestone to its point on the road.
-  (function milestones() {
-    const path = $("#roadPath"), len = path.getTotalLength();
-    $$(".mile").forEach(m => {
-      const at = parseFloat(m.dataset.at), pt = path.getPointAtLength(len * at);
-      m.style.left = pt.x + "px";
-      m.style.top = pt.y + "px";
-      m.style.setProperty("--at", at);
-      // Cards sit in two clean rows above and below the road, joined to their dot by a stem.
-      const card = m.querySelector(".mile__card"), up = m.classList.contains("mile--up");
-      const gap = up ? pt.y - 34 - 600 : 860 - (pt.y + 34);
-      if (up) card.style.bottom = (pt.y - 600) + "px"; else card.style.top = (860 - pt.y) + "px";
-      card.style.setProperty("--gap", gap + "px");
-      card.style.setProperty("--stem", (-parseFloat(card.style.left || -170)) + "px");
-    });
-  })();
-
-  /* --------------------------------------------------------------- engine */
-  // Every page is one viewport tall and shows up finished: at load its cues are applied
-  // once at its last stop. Scrub pages (data-scrub) are the exception: they are (last stop + 1)
-  // viewports tall, pin, and play their cues live with the scroll. Wheel, swipe and keys glide
-  // to the next stop in one list: a plain page's top, or each of a scrub page's data-stops.
-  function collect(scope) {
-    const num = s => s.trim().split(/\s+/).map(Number);
-    return {
-      cues: $$("[data-cue]", scope).map(el => { const [a, b] = num(el.dataset.cue); return { el, a, b, v: "--" + (el.dataset.var || "t"), last: null }; }),
-      ons: $$("[data-on]", scope).map(el => ({ el, a: +el.dataset.on, last: null })),
-      counts: $$("[data-count]", scope).map(el => { const [a, b] = num(el.dataset.cue); const [f, t] = num(el.dataset.count); return { el, a, b, f, t, last: null }; }),
-    };
+    $(".tk-impact b", bill).textContent = dollars(Math.round(n * (high - low) * 100)) + " more";
   }
-  function apply(L, q) {
-    for (const c of L.cues) {
-      const t = Math.round(clamp((q - c.a) / (c.b - c.a)) * 1000) / 1000;
-      if (t !== c.last) { c.last = t; c.el.style.setProperty(c.v, t); }
+  function revealBill() {
+    if (reduce) return;
+    cancelAnimationFrame(billFrame);
+    const start = performance.now();
+    function grow(now) {
+      const t = clamp((now - start) / 850);
+      updateBill(1 - (1 - t) ** 3);
+      if (t < 1) billFrame = requestAnimationFrame(grow);
     }
-    for (const o of L.ons) {
-      const on = q >= o.a - 0.002;
-      if (on !== o.last) { o.last = on; o.el.classList.toggle("is-on", on); }
-    }
-    for (const n of L.counts) {
-      const v = Math.round(n.f + (n.t - n.f) * clamp((q - n.a) / (n.b - n.a)));
-      if (v !== n.last) { n.last = v; n.el.textContent = v.toLocaleString("en-US"); }
+    grow(start);
+  }
+  volume.addEventListener("pointerup", () => volume.blur());
+  volume.addEventListener("input", () => {
+    cancelAnimationFrame(billFrame);
+    updateBill();
+    $(".tk-bill", rail).replaceWith(snapshot(bill));
+  });
+  updateBill();
+
+  // The small group on the cover has grown into a connected organization.
+  const sky = $(".people-sky");
+  for (const [ring, count] of [1, 8, 16, 25].entries()) {
+    for (let i = 0; i < count; i++) {
+      const angle = 2 * Math.PI * (i / count + ring * .12);
+      const radius = ring * 115 + Math.sin(i * 13) * 7;
+      const person = document.createElement("span");
+      const size = ring ? 91 - ring * 11 + 5 * Math.cos(i * 7) : 116;
+      person.style.cssText = `left:${410 + radius * Math.cos(angle)}px; top:${410 + radius * Math.sin(angle)}px; width:${size}px; height:${size}px; --wait:${ring * .34 + i * .025}s`;
+      person.innerHTML = '<svg><use href="#i-person"/></svg>';
+      sky.append(person);
     }
   }
 
-  root.classList.add("is-settling");
+  // The opening news sequence has multiple stops. Other slides take one viewport.
   const pages = $$("section.page").map((sec, i) => {
     const stops = (sec.dataset.stops || "0").trim().split(/\s+/).map(Number);
     const scrub = sec.hasAttribute("data-scrub");
     return {
-      sec, i, scrub, last: stops[stops.length - 1], top: 0, h: 0,
-      at: scrub ? stops : [0], span: scrub ? stops[stops.length - 1] + 1 : 1, L: scrub ? collect(sec) : null,
+      sec, i, scrub, top: 0, h: 0,
+      at: scrub ? stops : [0], span: scrub ? stops[stops.length - 1] + 1 : 1,
       short: sec.dataset.short, chapter: sec.dataset.chapter || "",
     };
   });
-  // Plain pages are finished once and for all; scrub pages follow the scroll (see update).
-  pages.forEach(p => { if (!p.scrub) apply(collect(p.sec), p.last); });
-
-  /* -------------------------------------------------------------- slides */
   // The slide picker: a snapshot of every page, opened from the button at the top right.
+  function snapshot(original) {
+    const frame = original.cloneNode(true);
+    $$("[id]", frame).forEach(e => e.removeAttribute("id"));
+    $$("a, button, input", frame).forEach(e => e.setAttribute("tabindex", "-1"));
+    frame.inert = true;
+    frame.setAttribute("aria-hidden", "true");
+    $$("label[for]", frame).forEach(e => e.removeAttribute("for"));
+    return frame;
+  }
   const railList = $(".rail ol"), rail = $(".rail"), pagesBtn = $(".pages-btn");
   pages.forEach(p => {
     const li = document.createElement("li");
@@ -2598,12 +1429,7 @@ main { margin-left: var(--rail); }
     btn.setAttribute("aria-label", `Page ${p.i + 1}: ${p.short}`);
     const thumb = document.createElement("span");
     thumb.className = "thumb";
-    const frame = $(".frame", p.sec).cloneNode(true);
-    $$("[id]", frame).forEach(e => e.removeAttribute("id"));
-    $$("a, button", frame).forEach(e => e.setAttribute("tabindex", "-1"));
-    frame.setAttribute("aria-hidden", "true");
-    thumb.append(frame);
-    apply(collect(frame), p.last);
+    thumb.append(snapshot($(".frame", p.sec)));
     const title = document.createElement("span");
     title.className = "rail__title";
     const num = document.createElement("span");
@@ -2663,17 +1489,11 @@ main { margin-left: var(--rail); }
     pages.forEach(p => { p.top = p.sec.getBoundingClientRect().top + scrollY; p.h = p.span * vh; });
     stops = pages.flatMap(p => p.at.map(a => ({ page: p.i, y: p.top + a * vh })));
     if (keep >= 0) scrollTo(0, yAt(Math.min(keep, stops.length - 1)));
-    update(true);
+    update();
   }
 
-  function update(all) {
+  function update() {
     const y = scrollY;
-    // q is how far into a scrub page we are, in viewport-heights: negative while it slides in.
-    for (const p of pages) {
-      if (!p.scrub) continue;
-      const q = (y - p.top) / vh;
-      if (all || (q > -1.2 && q < p.span + 0.2)) apply(p.L, q);
-    }
     setCurrent(pageAt());
     const m = maxY();
     const pr = Math.round((m > 0 ? clamp(y / m) : 0) * 10000) / 10000;
@@ -2693,6 +1513,8 @@ main { margin-left: var(--rail); }
     const p = pages[i];
     p.li.classList.add("is-here");
     p.sec.classList.add("is-current");
+    if (p.sec.id === "learn-models") revealBill();
+    else if (document.activeElement === volume) volume.blur();
     p.li.querySelector("button").setAttribute("aria-current", "page");
     pages.forEach(o => o !== p && o.li.querySelector("button").removeAttribute("aria-current"));
     countEl.textContent = String(i + 1).padStart(2, "0") + " / " + String(pages.length).padStart(2, "0");
@@ -2756,8 +1578,9 @@ main { margin-left: var(--rail); }
   }
 
   addEventListener("keydown", e => {
-    if (e.metaKey || e.ctrlKey || e.altKey || /input|textarea|select/i.test(e.target.tagName)) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key;
+    if (e.target === volume && !["o", "O", "Escape"].includes(k)) return;
     if ((k === " " || k === "Enter") && e.target.closest && e.target.closest("a, button")) return;
     if (k === "ArrowDown" || k === "ArrowRight" || k === "PageDown" || (k === " " && !e.shiftKey) || k === "Enter") { e.preventDefault(); step(1); }
     else if (k === "ArrowUp" || k === "ArrowLeft" || k === "PageUp" || (k === " " && e.shiftKey)) { e.preventDefault(); step(-1); }
@@ -2795,7 +1618,7 @@ main { margin-left: var(--rail); }
   // One vertical swipe of 50 px or more moves one stop; the page itself never scrolls under the finger.
   let touch = null;
   addEventListener("touchstart", e => {
-    touch = e.touches.length === 1 && !inRail(e) ? { x: e.touches[0].clientX, y: e.touches[0].clientY, done: false } : null;
+    touch = e.target !== volume && e.touches.length === 1 && !inRail(e) ? { x: e.touches[0].clientX, y: e.touches[0].clientY, done: false } : null;
   }, { passive: true });
   addEventListener("touchmove", e => {
     if (!touch || e.touches.length !== 1) { touch = null; return; } // leave pinch-zoom alone
@@ -2823,13 +1646,20 @@ main { margin-left: var(--rail); }
   }, { passive: true });
   addEventListener("resize", () => layout());
 
-  const hash = location.hash;
+  // Keep bookmarks to the earlier briefing pointed at the corresponding topic.
+  const redirects = new Map([
+    ["culture-track","champions"], ["culture-share","champions"], ["mindset","culture"],
+    ["twin","culture-roles"], ["edge","culture-roles"], ["articulation","learn-way"],
+    ["read-write","tools-pick"], ["agents","tools-pick"], ["platforms","tools-pick"],
+    ["tokens","learn-models"], ["match","learn-models"], ["memory","learn-way"],
+    ["custom-agent","learn-way"], ["layers","guardrails"], ["data-access","advantage"], ["ask","advantage"]
+  ]);
+  const hash = "#" + (redirects.get(location.hash.slice(1)) || location.hash.slice(1));
+
   layout();
   const start = pages.findIndex(p => "#" + p.sec.id === hash);
   scrollTo(0, yAt(start > 0 ? firstStop(start) : nearest()));
-  update(true);
-  // Every page is already in place; let transitions back on once that has been painted.
-  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("is-settling")));
+  update();
 })();
 </script>
 <script>
